@@ -6,7 +6,7 @@ use crate::core::ctm::CTM;
 use crate::core::diagram::Diagram;
 use crate::core::math_utilities::length;
 use crate::core::utilities::{self as util, pt2long_str};
-use crate::core::{group, label, point};
+use crate::core::{group, label, point, repeat};
 use crate::evaluator::interp_call;
 use crate::value::{py_str, Value};
 use crate::xml::{self, El};
@@ -42,6 +42,13 @@ fn rotate_vec(v: Point, theta: f64) -> Point {
 
 #[allow(clippy::too_many_lines)]
 pub fn network(element: &El, diagram: &mut Diagram, parent: &El, outline_group: Option<&El>) {
+    // expand any repeat elements before processing nodes and edges
+    for repeat_el in xml::find_all(element, "repeat") {
+        let group_el = xml::sub_element(element, "g");
+        repeat::repeat(&repeat_el, diagram, &group_el, outline_group);
+        xml::remove(element, &repeat_el);
+    }
+
     let directed = element.borrow().get_or("directed", "no") == "yes";
     let global_loop_scale = element.borrow().get("loop-scale").and_then(|a| {
         diagram
@@ -85,7 +92,7 @@ pub fn network(element: &El, diagram: &mut Diagram, parent: &El, outline_group: 
     let mut nodes: IndexMap<String, Option<El>> = IndexMap::new();
     let mut positions: IndexMap<String, Point> = IndexMap::new();
 
-    for node in xml::find_all(element, "node") {
+    for node in xml::find_all_recursive(element, "node") {
         let Some(handle) = node.borrow().get("at") else {
             continue;
         };
@@ -150,7 +157,7 @@ pub fn network(element: &El, diagram: &mut Diagram, parent: &El, outline_group: 
     }
 
     // <edge> subelements carry decorations
-    for edge in xml::find_all(element, "edge") {
+    for edge in xml::find_all_recursive(element, "edge") {
         let vertices_attr = edge.borrow().get("vertices").unwrap_or_default();
         let endpoints = diagram.ctx.valid_eval(&vertices_attr).ok().and_then(|v| {
             let Value::Array(items) = v else { return None };
@@ -293,6 +300,15 @@ pub fn network(element: &El, diagram: &mut Diagram, parent: &El, outline_group: 
             let edge_len = length(u);
             ctm.translate(p0[0], p0[1]);
             ctm.rotate(angle, false);
+            let original_y = y;
+            if let Some(edge) = edge {
+                if let Some(la_attr) = edge.borrow().get("launch-angle") {
+                    if let Ok(la_val) = diagram.ctx.valid_eval(&la_attr).and_then(|v| v.as_num()) {
+                        let angle_rad = (-la_val).to_radians();
+                        y = angle_rad.tan() * edge_len / 2.0;
+                    }
+                }
+            }
             let center = future_ctm.inverse_transform(ctm.transform([edge_len / 2.0, y]));
             let c1 = future_ctm.inverse_transform(ctm.transform([edge_len / 4.0, y]));
             let c2 = future_ctm.inverse_transform(ctm.transform([3.0 * edge_len / 4.0, y]));
@@ -390,7 +406,7 @@ pub fn network(element: &El, diagram: &mut Diagram, parent: &El, outline_group: 
                     );
                     path.borrow_mut().set("arrows", "0");
                     path.borrow_mut().set("additional-arrows", "(0.5)");
-                    y -= spread;
+                    y = original_y - spread;
                     continue;
                 }
                 let mut segment = [center, user_p1];
@@ -402,14 +418,7 @@ pub fn network(element: &El, diagram: &mut Diagram, parent: &El, outline_group: 
                 for _ in 0..10 {
                     let (q0, q1) = (segment[0], segment[1]);
                     let c = [0.5 * (q0[0] + q1[0]), 0.5 * (q0[1] + q1[1])];
-                    if point::inside(
-                        c,
-                        user_p1,
-                        node_size_f,
-                        &end_style,
-                        &future_ctm,
-                        arrow_buffer,
-                    ) {
+                    if point::inside(c, user_p1, node_size_f, &end_style, &future_ctm, 0.0) {
                         segment = [q0, c];
                     } else {
                         segment = [c, q1];
@@ -419,7 +428,7 @@ pub fn network(element: &El, diagram: &mut Diagram, parent: &El, outline_group: 
                     "endpoints",
                     &format!("{},{}", fmt_point(user_p0), fmt_point(segment[0])),
                 );
-                y -= spread;
+                y = original_y - spread;
                 continue;
             }
 
@@ -466,7 +475,7 @@ pub fn network(element: &El, diagram: &mut Diagram, parent: &El, outline_group: 
                     }
                 }
             }
-            y -= spread;
+            y = original_y - spread;
         }
     }
 
@@ -1032,9 +1041,32 @@ pub fn poset(element: &El, diagram: &mut Diagram, parent: &El, outline_group: Op
             ];
         }
     }
+    // A degenerate (single row or column) bbox gets some room around it.
+    if bbox[2] == bbox[0] {
+        bbox[0] -= 0.5;
+        bbox[2] += 0.5;
+    }
+    if bbox[3] == bbox[1] {
+        bbox[1] -= 0.5;
+        bbox[3] += 0.5;
+    }
+
+    // Nudge nodes sitting on an edge that passes through their level.
+    if element.borrow().get_or("move-intersections", "yes") == "yes" {
+        let diag_bbox = diagram.bbox();
+        let ll = diagram.transform([diag_bbox[0], diag_bbox[1]]);
+        let ur = diagram.transform([diag_bbox[2], diag_bbox[3]]);
+        let x_scale = (ur[0] - ll[0]) / (bbox[2] - bbox[0]);
+        intersection_check(&poset_covers, &mut nodes, &bbox, x_scale);
+    }
 
     // Everything is drawn inside a synthesized <coordinates> system.
     let coords_el = xml::new_element("coordinates");
+    if element.borrow().get_or("show-coordinates", "no") == "yes" {
+        let show_coords = xml::sub_element(&coords_el, "grid-axes");
+        show_coords.borrow_mut().set("h-frame", "bottom");
+        show_coords.borrow_mut().set("v-frame", "left");
+    }
     coords_el.borrow_mut().set(
         "bbox",
         &format!(
@@ -1166,6 +1198,125 @@ pub fn poset(element: &El, diagram: &mut Diagram, parent: &El, outline_group: Op
     crate::core::coordinates::coordinates(&coords_el, diagram, parent, outline_group);
 }
 
+/// Port of network.py's intersection_check(): when an edge passes through a
+/// level (horizontal line of nodes) other than its endpoints' and comes within
+/// 5 user units of a node there, move that node toward the larger gap beside it.
+/// Python recurses after every level that moved a node, giving up once
+/// count > 20; that is at most 21 passes.
+fn intersection_check(
+    poset_covers: &[(String, Vec<String>)],
+    nodes: &mut IndexMap<String, PosetNode>,
+    bbox: &[f64; 4],
+    x_scale: f64,
+) {
+    for _ in 0..=20 {
+        if !intersection_pass(poset_covers, nodes, bbox, x_scale) {
+            return;
+        }
+    }
+}
+
+/// One pass of intersection_check(); returns true if a node was moved.
+fn intersection_pass(
+    poset_covers: &[(String, Vec<String>)],
+    nodes: &mut IndexMap<String, PosetNode>,
+    bbox: &[f64; 4],
+    x_scale: f64,
+) -> bool {
+    let coord = |n: &PosetNode| n.coordinates.unwrap_or([0.0, 0.0]);
+
+    // distinct y-coordinates of the nodes, sorted: one per level
+    let mut y_coords: Vec<f64> = nodes.values().map(|n| coord(n)[1]).collect();
+    y_coords.sort_by(f64::total_cmp);
+    y_coords.dedup();
+    let y_index = |y: f64| y_coords.iter().position(|&v| v == y).unwrap_or(0);
+
+    // node names grouped by level, in node-table order
+    let mut nodes_y: Vec<Vec<String>> = vec![Vec::new(); y_coords.len()];
+    for (name, node) in nodes.iter() {
+        nodes_y[y_index(coord(node)[1])].push(name.clone());
+    }
+
+    // where each edge crosses the levels strictly between its endpoints
+    let mut intersections: Vec<Vec<f64>> = vec![Vec::new(); y_coords.len()];
+    for (key, covers) in poset_covers {
+        let Some(lower) = nodes.get(key).map(coord) else {
+            continue;
+        };
+        for upper in covers {
+            let Some(upper) = nodes.get(upper).map(coord) else {
+                continue;
+            };
+            let (a, b) = (y_index(lower[1]), y_index(upper[1]));
+            let (lo, hi) = (a.min(b), a.max(b));
+            if hi - lo <= 1 {
+                continue;
+            }
+            let slope = (upper[0] - lower[0]) / (upper[1] - lower[1]);
+            for idx in lo + 1..hi {
+                intersections[idx].push(lower[0] + slope * (y_coords[idx] - lower[1]));
+            }
+        }
+    }
+
+    for (level, x_ints) in intersections.iter_mut().enumerate() {
+        if x_ints.is_empty() {
+            continue;
+        }
+        x_ints.sort_by(f64::total_cmp);
+        x_ints.dedup();
+        let mut node_moved = false;
+        for name in &nodes_y[level] {
+            // Python tests every crossing against the node's x from before
+            // any move, but measures gaps from its current x.
+            let node_x = coord(&nodes[name])[0];
+            for (index, &x) in x_ints.iter().enumerate() {
+                if (x_scale * (node_x - x)).abs() >= 5.0 {
+                    continue;
+                }
+                node_moved = true;
+                let current = coord(&nodes[name]);
+                // obstacles: the other crossings and the level's other nodes
+                let mut x_values: Vec<f64> = x_ints
+                    .iter()
+                    .enumerate()
+                    .filter(|(i, _)| *i != index)
+                    .map(|(_, &v)| v)
+                    .collect();
+                for other in &nodes_y[level] {
+                    if other != name {
+                        x_values.push(coord(&nodes[other])[0]);
+                    }
+                }
+                let diffs: Vec<f64> = x_values.iter().map(|v| current[0] - v).collect();
+                // nearest obstacle on each side, else the bbox edge
+                let left_dist = diffs
+                    .iter()
+                    .copied()
+                    .filter(|d| *d > 0.0)
+                    .reduce(f64::min)
+                    .unwrap_or(current[0] - bbox[0]);
+                let right_dist = diffs
+                    .iter()
+                    .copied()
+                    .filter(|d| *d < 0.0)
+                    .reduce(f64::max)
+                    .unwrap_or(current[0] - bbox[2]);
+                let new_x = if left_dist >= right_dist.abs() {
+                    current[0] - left_dist / 2.0
+                } else {
+                    current[0] - right_dist / 2.0
+                };
+                nodes.get_mut(name).unwrap().coordinates = Some([new_x, current[1]]);
+            }
+        }
+        if node_moved {
+            return true;
+        }
+    }
+    false
+}
+
 /// Run the requested layout algorithm and normalize the positions, returning
 /// the positions and the bbox string for the <coordinates> system. Mirrors the
 /// networkx-layout branch of network.py (§14.2: not coordinate-identical).
@@ -1289,6 +1440,126 @@ fn compute_layout(
         py_str(ur[1])
     );
     Some((positions, bbox_str))
+}
+
+/// Expansion handler for `<node>` inside a `<network>` with `<repeat>`.
+/// Mirrors Python's `network_node`: evaluates each attribute with the current
+/// variable bindings and appends a new `<node>` with concrete values to
+/// `parent` (which is `group_el`, still a descendant of the network element).
+/// The main `network()` pass then finds these via `find_all_recursive`.
+pub fn network_node(element: &El, diagram: &mut Diagram, parent: &El, _outline_group: Option<&El>) {
+    let node = xml::sub_element(parent, "node");
+
+    if let Some(at_attr) = element.borrow().get("at") {
+        let at = diagram
+            .ctx
+            .valid_eval(&at_attr)
+            .map(|v| v.to_py_str())
+            .unwrap_or(at_attr);
+        node.borrow_mut().set("at", &at);
+    }
+
+    if let Some(p_attr) = element.borrow().get("p") {
+        if let Ok(loc) = diagram.ctx.valid_eval(&p_attr).and_then(|v| v.as_vec_f64()) {
+            node.borrow_mut()
+                .set("p", &format!("({}, {})", py_str(loc[0]), py_str(loc[1])));
+        }
+    }
+
+    if let Some(edges_attr) = element.borrow().get("edges") {
+        if let Ok(v) = diagram.ctx.valid_eval(&edges_attr) {
+            let s = match v {
+                Value::Array(items) => items
+                    .iter()
+                    .map(|e| e.to_py_str())
+                    .collect::<Vec<_>>()
+                    .join(","),
+                other => other.to_py_str(),
+            };
+            node.borrow_mut().set("edge", &format!("({})", s));
+        }
+    }
+
+    let attrs: Vec<(String, String)> = element
+        .borrow()
+        .attrs
+        .iter()
+        .filter(|(k, _)| k.as_str() != "p" && k.as_str() != "edges")
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect();
+    for (attr, value) in attrs {
+        let evaluated = diagram
+            .ctx
+            .valid_eval(&value)
+            .map(|v| v.to_py_str())
+            .unwrap_or(value);
+        node.borrow_mut().set(&attr, &evaluated);
+    }
+
+    copy_with_evaluated_text(element, &node, diagram);
+}
+
+/// Expansion handler for `<edge>` inside a `<network>` with `<repeat>`.
+/// Mirrors Python's `network_edge`.
+pub fn network_edge(element: &El, diagram: &mut Diagram, parent: &El, _outline_group: Option<&El>) {
+    let edge = xml::sub_element(parent, "edge");
+
+    if let Some(verts_attr) = element.borrow().get("vertices") {
+        if let Ok(v) = diagram.ctx.valid_eval(&verts_attr) {
+            let pair = match v {
+                Value::Array(ref items) if items.len() >= 2 => {
+                    format!("({}, {})", items[0].to_py_str(), items[1].to_py_str())
+                }
+                other => other.to_py_str(),
+            };
+            edge.borrow_mut().set("vertices", &pair);
+        }
+    }
+
+    let attrs: Vec<(String, String)> = element
+        .borrow()
+        .attrs
+        .iter()
+        .filter(|(k, _)| k.as_str() != "vertices")
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect();
+    for (attr, value) in attrs {
+        let evaluated = diagram
+            .ctx
+            .valid_eval(&value)
+            .map(|v| v.to_py_str())
+            .unwrap_or(value);
+        edge.borrow_mut().set(&attr, &evaluated);
+    }
+
+    copy_with_evaluated_text(element, &edge, diagram);
+}
+
+fn copy_with_evaluated_text(source: &El, dest: &El, diagram: &mut Diagram) {
+    if let Some(text) = source.borrow().text.clone() {
+        dest.borrow_mut().text = Some(label::evaluate_text(&text, &mut diagram.ctx));
+    }
+    let children: Vec<El> = source.borrow().children.clone();
+    for child in &children {
+        let child_copy = xml::deep_copy(child);
+        evaluate_element_text(&child_copy, diagram);
+        xml::append(dest, &child_copy);
+    }
+}
+
+fn evaluate_element_text(el: &El, diagram: &mut Diagram) {
+    let text = el.borrow().text.clone();
+    if let Some(t) = text {
+        el.borrow_mut().text = Some(label::evaluate_text(&t, &mut diagram.ctx));
+    }
+    let tail = el.borrow().tail.clone();
+    if let Some(t) = tail {
+        el.borrow_mut().tail = Some(label::evaluate_text(&t, &mut diagram.ctx));
+    }
+    let children: Vec<El> = el.borrow().children.clone();
+    for child in &children {
+        evaluate_element_text(child, diagram);
+    }
 }
 
 /// Build the CTM that maps the given bbox into the current coordinate box,

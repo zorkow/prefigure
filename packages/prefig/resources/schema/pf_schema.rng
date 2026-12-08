@@ -835,6 +835,7 @@
       <ref name="Point"/>
       <ref name="Polygon"/>
       <ref name="Poset"/>
+      <ref name="QR-Code"/>
       <ref name="Rectangle"/>
       <ref name="Riemann-Sum"/>
       <ref name="Scatter"/>
@@ -1183,6 +1184,14 @@
           </choice>
         </attribute>
       </optional>
+      <optional>
+        <attribute name="border">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
+      </optional>
       <ref name="StrokeAttributes"/>
       <ref name="CommonAttributes"/>
     </element>
@@ -1194,6 +1203,14 @@
       </optional>
       <optional>
         <attribute name="spacings"/>
+      </optional>
+      <optional>
+        <attribute name="border">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
       </optional>
       <optional>
         <attribute name="hspacing"/>
@@ -1674,6 +1691,67 @@
       </zeroOrMore>
     </element>
   </define>
+  <define name="NetworkNode">
+    <element name="node">
+      <optional>
+        <attribute name="at"/>
+      </optional>
+      <optional>
+        <attribute name="p"/>
+      </optional>
+      <optional>
+        <attribute name="edges"/>
+      </optional>
+      <optional>
+        <attribute name="loop-orientation"/>
+      </optional>
+      <optional>
+        <attribute name="style"/>
+      </optional>
+      <ref name="FillAttributes"/>
+      <ref name="LabelAttributes"/>
+      <optional>
+        <ref name="LabelText"/>
+      </optional>
+    </element>
+  </define>
+  <define name="NetworkEdge">
+    <element name="edge">
+      <optional>
+        <attribute name="at"/>
+      </optional>
+      <attribute name="vertices"/>
+      <optional>
+        <attribute name="weight"/>
+      </optional>
+      <optional>
+        <attribute name="loop-scale"/>
+      </optional>
+      <optional>
+        <attribute name="label-location"/>
+      </optional>
+      <optional>
+        <attribute name="launch-angle"/>
+      </optional>
+      <ref name="StrokeAttributes"/>
+      <ref name="LabelAttributes"/>
+      <optional>
+        <ref name="LabelText"/>
+      </optional>
+    </element>
+  </define>
+  <define name="NetworkRepeat">
+    <element name="repeat">
+      <attribute name="parameter"/>
+      <zeroOrMore>
+        <choice>
+          <ref name="NetworkNode"/>
+          <ref name="NetworkEdge"/>
+          <ref name="NetworkRepeat"/>
+        </choice>
+      </zeroOrMore>
+    </element>
+  </define>
   <define name="Network">
     <element name="network">
       <optional>
@@ -1792,54 +1870,13 @@
       <optional>
         <attribute name="label-dictionary"/>
       </optional>
-      <interleave>
-        <zeroOrMore>
-          <element name="node">
-            <optional>
-              <attribute name="at"/>
-            </optional>
-            <optional>
-              <attribute name="p"/>
-            </optional>
-            <optional>
-              <attribute name="edges"/>
-            </optional>
-            <optional>
-              <attribute name="loop-orientation"/>
-            </optional>
-            <optional>
-              <attribute name="style"/>
-            </optional>
-            <ref name="FillAttributes"/>
-            <ref name="LabelAttributes"/>
-            <optional>
-              <ref name="LabelText"/>
-            </optional>
-          </element>
-        </zeroOrMore>
-        <zeroOrMore>
-          <element name="edge">
-            <optional>
-              <attribute name="at"/>
-            </optional>
-            <attribute name="vertices"/>
-            <optional>
-              <attribute name="weight"/>
-            </optional>
-            <optional>
-              <attribute name="loop-scale"/>
-            </optional>
-            <optional>
-              <attribute name="label-location"/>
-            </optional>
-            <ref name="StrokeAttributes"/>
-            <ref name="LabelAttributes"/>
-            <optional>
-              <ref name="LabelText"/>
-            </optional>
-          </element>
-        </zeroOrMore>
-      </interleave>
+      <zeroOrMore>
+        <choice>
+          <ref name="NetworkNode"/>
+          <ref name="NetworkEdge"/>
+          <ref name="NetworkRepeat"/>
+        </choice>
+      </zeroOrMore>
       <ref name="CommonAttributes"/>
     </element>
   </define>
@@ -2075,6 +2112,22 @@
         </attribute>
       </optional>
       <optional>
+        <attribute name="move-intersections">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="show-coordinates">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
         <attribute name="node-size"/>
       </optional>
       <optional>
@@ -2142,6 +2195,23 @@
         </element>
       </zeroOrMore>
       <ref name="CommonAttributes"/>
+    </element>
+  </define>
+  <define name="QR-Code">
+    <element name="qr-code">
+      <text/>
+      <optional>
+        <attribute name="at"/>
+      </optional>
+      <optional>
+        <attribute name="lower-left"/>
+      </optional>
+      <optional>
+        <attribute name="center"/>
+      </optional>
+      <optional>
+        <attribute name="dimensions"/>
+      </optional>
     </element>
   </define>
   <define name="Rectangle">

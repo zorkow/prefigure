@@ -67,6 +67,7 @@ tag_dict = {
     'path': path.path,
     'point': point.point,
     'polygon': polygon.polygon,
+    'qr-code': image.qr_code,
     'read': read.read,
     'rectangle': rectangle.rectangle,
     'repeat': repeat.repeat,
@@ -97,6 +98,8 @@ try:
     tag_dict['de-solve'] = diffeqs.de_solve
     tag_dict['define-shapes'] = shape.define
     tag_dict['network'] = network.network
+    tag_dict['node'] = network.network_node
+    tag_dict['edge'] = network.network_edge
     tag_dict['poset'] = network.poset
     tag_dict['plot-de-solution'] = diffeqs.plot_de_solution
     tag_dict['shape'] = shape.shape

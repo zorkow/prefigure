@@ -16,11 +16,21 @@ from . import label
 from . import CTM
 from . import group
 from . import point
+from . import repeat
 
 log = logging.getLogger('prefigure')
 
 # Add a graphical element describing a network
 def network(element, diagram, parent, outline_group):
+    # we first expand any repeat elements contained within
+    for repeat_el in element.findall('repeat'):
+        group_el = ET.SubElement(element, 'g')
+        repeat.repeat(repeat_el,
+                      diagram,
+                      group_el,
+                      outline_group)
+        repeat_parent = repeat_el.getparent()
+        repeat_parent.remove(repeat_el)
 
     # Is the network directed?
     directed = element.get('directed', 'no') == 'yes'
@@ -58,7 +68,7 @@ def network(element, diagram, parent, outline_group):
     # Let's find all the subelement nodes and store them in a dictionary
     nodes = {}
     positions = {}
-    for node in element.findall('node'):
+    for node in element.findall('.//node'):
         handle = node.get('at', None)
         # diagram.add_id(node, handle)
         # handle = node.get('id')
@@ -119,7 +129,7 @@ def network(element, diagram, parent, outline_group):
             all_edges[tuple(vertices)] = all_edges.get(tuple(vertices), 0) + 1
 
     # finally, there may be <edge> subelements of <network> with decorations
-    for edge in element.findall('edge'):
+    for edge in element.findall('.//edge'):
         try:
             endpoints = un.valid_eval(edge.get('vertices'))
         except:
@@ -320,6 +330,7 @@ def network(element, diagram, parent, outline_group):
         edge = tuple(endpoints)
         y = (all_edges[edge] - 1)/2 * spread
         for num, edge in enumerate(edges):
+            original_y = y  # we'll hold on to y since it may be modified
             ctm = CTM.CTM()
             user_p0 = positions[handle_0]
             user_p1 = positions[handle_1]
@@ -330,6 +341,15 @@ def network(element, diagram, parent, outline_group):
             length = math_util.length(u)
             ctm.translate(*p0)
             ctm.rotate(angle, units="rad")
+
+            if (
+                    edge is not None and
+                    edge.get('launch-angle', None) is not None
+            ):
+                angle = -un.valid_eval(edge.get('launch-angle'))
+                angle_rad = math.radians(angle)
+                y = math.tan(angle_rad) * length/2
+
             center = ctm.transform((length/2, y))
             c1 = ctm.transform((length/4, y))
             c2 = ctm.transform((3*length/4, y))
@@ -406,7 +426,7 @@ def network(element, diagram, parent, outline_group):
                         path.set('endpoints', ','.join(['('+util.pt2long_str(p, spacer=",")+')' for p in [user_p0, user_p1]]))
                         path.set('arrows', '0')
                         path.set('additional-arrows', '(0.5)')
-                        y -= spread
+                        y = original_y - spread
                         continue
                     segment = [center, user_p1]
                     for _ in range(10):
@@ -417,12 +437,12 @@ def network(element, diagram, parent, outline_group):
                             end_style = node_style
                         else:
                             end_style = node.get('style', node_style)
-                        if point.inside(c, user_p1, float(node_size), end_style, future_ctm, buffer=arrow_buffer):
+                        if point.inside(c, user_p1, float(node_size), end_style, future_ctm, buffer=0):
                             segment = [q0, c]
                         else:
                             segment = [c, q1]
                     path.set('endpoints', ','.join(['('+util.pt2long_str(p, spacer=",")+')' for p in [user_p0, segment[0]]]))
-                    y -= spread
+                    y = original_y - spread
                     continue
 
             path.set('start', util.pt2long_str(user_p0, spacer=","))
@@ -452,7 +472,7 @@ def network(element, diagram, parent, outline_group):
                         current_curve = [center, c1, p2]
                         curveto = ET.SubElement(path, 'quadratic-bezier')
                         curveto.set('controls', ','.join(['('+util.pt2long_str(p, spacer=",")+')' for p in [c0, center]]))
-            y -= spread
+            y = original_y - spread
 
     # now we will add the loops
     for node, loop_record in loops.items():
@@ -782,8 +802,30 @@ def poset(element, diagram, parent, outline_group):
                 min(bbox[1], location[1]),
                 max(bbox[2], location[0]),
                 max(bbox[3], location[1])]
+    if bbox[2] == bbox[0]:
+        bbox[0] -= 0.5
+        bbox[2] += 0.5
+    if bbox[3] == bbox[1]:
+        bbox[1] -= 0.5
+        bbox[3] += 0.5
+
+    # We now have all the data about the poset and are ready
+    # to begin laying out the graphical components.  We first
+    # check for intersections of edges with nodes and move the
+    # nodes if needed
+
+    if element.get('move-intersections', 'yes') == 'yes':
+        diag_bbox = diagram.bbox()
+        ll = diagram.transform(diag_bbox[:2])
+        ur = diagram.transform(diag_bbox[2:])
+        x_scale = (ur[0]-ll[0])/(bbox[2]-bbox[0])
+        intersection_check(poset_struct, nodes, bbox, x_scale)
 
     coords_el = ET.Element('coordinates')
+    if element.get('show-coordinates', 'no') == 'yes':
+        show_coords = ET.SubElement(coords_el, 'grid-axes')
+        show_coords.set('h-frame', 'bottom')
+        show_coords.set('v-frame', 'left')
     bbox_str = f"({bbox[0]}, {bbox[1]}, {bbox[2]}, {bbox[3]})"
     coords_el.set('bbox', bbox_str)
     group = ET.SubElement(coords_el, 'group')
@@ -890,3 +932,147 @@ def poset(element, diagram, parent, outline_group):
                 diagram.register_source_data(point_el, 'p', node.coordinates)
 
     coordinates.coordinates(coords_el, diagram, parent, outline_group)
+
+def intersection_check(poset, nodes, bbox, x_scale, count=0):
+    # We may need to perform this several times but we'll cap
+    # the number of times if there are too many intersections
+    if count > 20:
+        return
+    # first we assemble all the y-coordinates of the nodes
+    y_coords = list(set([node.coordinates[1] for node in nodes.values()]))
+    y_coords.sort()
+
+    y_indices = {y:index for index, y in enumerate(y_coords)}
+    nodes_y = {}
+    # group nodes by the index of their y-coordinate
+    for node in nodes.values():
+        node_y_index = y_indices[node.coordinates[1]]
+        list_y = nodes_y.get(node_y_index, [])
+        list_y.append(node)
+        nodes_y[node_y_index] = list_y
+
+    # now we will examine the edges and determine intersections
+    # of edges with horizontal lines containing nodes
+    intersections = {}
+    for key, value in poset.items():
+        lower_coords = nodes[key].coordinates
+        lower_x, lower_y = lower_coords
+        for upper in value:
+            upper_coords = nodes[upper].coordinates
+            upper_x, upper_y = upper_coords
+            lower_index = y_indices[lower_y]
+            upper_index = y_indices[upper_y]
+            lower_index, upper_index = (
+                min(lower_index, upper_index),
+                max(lower_index, upper_index)
+            )
+            if upper_index - lower_index <= 1:
+                continue
+            for y_index in range(lower_index+1, upper_index):
+                y = y_coords[y_index]
+                slope = (upper_x-lower_x)/(upper_y-lower_y)
+                x_intersect = lower_x + slope*(y-lower_y)
+                int_y = intersections.get(y_index, [])
+                int_y.append(x_intersect)
+                intersections[y_index] = int_y
+
+    keys =  list(intersections.keys())
+    keys.sort()
+    node_moved = False
+    for key in keys:
+        y = y_coords[key]
+        x_ints = list(set(intersections[key]))
+        x_ints.sort()
+        for node in nodes_y[key]:
+            node_x = node.coordinates[0]
+            for index, x in enumerate(x_ints):
+                if abs(x_scale*(node_x - x)) < 5:
+                    # we need to move this node
+                    node_moved = True
+                    x_values = x_ints[:index] + x_ints[index+1:]
+                    for other_node in nodes_y[key]:
+                        if other_node == node:
+                            continue
+                        x_values.append(other_node.coordinates[0])
+                    x_values.sort()
+                    x_values = np.array(x_values)
+                    # find the side with the greatest space
+                    diffs = node.coordinates[0] - x_values
+                    left = diffs[diffs>0]
+                    if len(left) == 0:
+                        left_dist = node.coordinates[0] - bbox[0]
+                    else:
+                        left_dist = left[-1]
+                    right = diffs[diffs<0]
+                    if len(right) == 0:
+                        right_dist = node.coordinates[0] - bbox[2]
+                    else:
+                        right_dist = right[0]
+                    if left_dist >= abs(right_dist):
+                        new_x = node.coordinates[0] - left_dist/2
+                    else:
+                        new_x = node.coordinates[0] - right_dist/2
+                    node.coordinates = (new_x, node.coordinates[1])
+
+        if node_moved:
+            intersection_check(poset,
+                               nodes,
+                               bbox,
+                               x_scale,
+                               count=count+1)
+            return
+
+def network_node(element, diagram, parent, outline_group):
+    node = ET.SubElement(parent, 'node')
+    if element.get('at', None) is not None:
+        at = un.valid_eval(element.get('at'))
+        node.set('at', str(at))
+    if element.get('p', None) is not None:
+        location = un.valid_eval(element.get('p'))
+        node.set('p', f"({location[0]}, {location[1]})")
+    if element.get('edges', None) is not None:
+        edges = un.valid_eval(element.get('edges'))
+        node.set('edge', f"({','.join([str(e) for e in edges])})")
+
+    for attr, value in element.attrib.iteritems():
+        if attr == 'p' or attr == 'edges':
+            continue
+        try:
+            value = un.valid_eval(value)
+            node.set(attr, str(value))
+        except:
+            node.set(attr, value)
+
+    copy_with_evaluated_text(element, node)
+
+def network_edge(element, diagram, parent, outline_group):
+    edge = ET.SubElement(parent, 'edge')
+    if element.get('vertices', None) is not None:
+        vertices = un.valid_eval(element.get('vertices'))
+        edge.set('vertices', f"({vertices[0]}, {vertices[1]})")
+    for attr, value in element.attrib.iteritems():
+        if attr == 'vertices':
+            continue
+        try:
+            value = un.valid_eval(value)
+            edge.set(attr, str(value))
+        except:
+            edge.set(attr, value)
+
+    copy_with_evaluated_text(element, edge)
+
+def copy_with_evaluated_text(source, dest):
+    if source.text:
+        dest.text = label.evaluate_text(source.text)
+    for child in source:
+        new_child = copy.deepcopy(child)
+        evaluate_text(new_child)
+        dest.append(new_child)
+
+def evaluate_text(element):
+    if element.text:
+        element.text = label.evaluate_text(element.text)
+    if element.tail:
+        element.tail = label.evaluate_text(element.tail)
+    for child in element:
+        evaluate_text(child)

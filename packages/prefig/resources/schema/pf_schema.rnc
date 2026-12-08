@@ -386,6 +386,7 @@ GraphicalElements =
         Point |
         Polygon |
         Poset |
+        QR-Code |
         Rectangle |
         Riemann-Sum |
         Scatter |
@@ -492,6 +493,7 @@ Grid = element grid {
     attribute coordinates {text}?,
     attribute spacing-degrees {"yes"|"no"}?,
     attribute scales {"linear"|"semilogx"|"semilogy"|"loglog"}?,
+    attribute border {"yes"|"no"}?,
     StrokeAttributes,
     CommonAttributes
 }
@@ -499,6 +501,7 @@ Grid = element grid {
 Grid-Axes = element grid-axes {
     attribute at {text}?,
     attribute spacings {text}?,
+    attribute border {"yes"|"no"}?,
     attribute hspacing {text}?,
     attribute vspacing {text}?,
     attribute h-pi-format {"yes"|"no"}?,
@@ -664,6 +667,34 @@ Molecule = element molecule {
     TemplateElement*
 }
 
+NetworkNode = element node {
+    attribute at {text}?,
+    attribute p {text}?,
+    attribute edges {text}?,
+    attribute loop-orientation {text}?,
+    attribute style {text}?,
+    FillAttributes,
+    LabelAttributes,
+    LabelText?
+}
+
+NetworkEdge = element edge {
+    attribute at {text}?,
+    attribute vertices {text},
+    attribute weight {text}?,
+    attribute loop-scale {text}?,
+    attribute label-location {text}?,
+    attribute launch-angle {text}?,
+    StrokeAttributes,
+    LabelAttributes,
+    LabelText?
+}
+
+NetworkRepeat = element repeat {
+    attribute parameter {text},
+    (NetworkNode | NetworkEdge | NetworkRepeat)*
+}
+
 Network = element network {
     attribute at {text}?,
     attribute graph {text}?,
@@ -697,29 +728,7 @@ Network = element network {
     attribute tactile-edge-spread {text}?,
     attribute labels {"yes"|"no"}?,
     attribute label-dictionary {text}?,
-    (
-        element node {
-            attribute at {text}?,
-            attribute p {text}?,
-            attribute edges {text}?,
-            attribute loop-orientation {text}?,
-            attribute style {text}?,
-            FillAttributes,
-            LabelAttributes,
-            LabelText?
-
-        }* &
-        element edge {
-            attribute at {text}?,
-            attribute vertices {text},
-            attribute weight {text}?,
-            attribute loop-scale {text}?,
-            attribute label-location {text}?,
-            StrokeAttributes,
-            LabelAttributes,
-            LabelText?
-        }*
-    ),
+    (NetworkNode | NetworkEdge | NetworkRepeat)*,
     CommonAttributes
 }
 
@@ -804,6 +813,8 @@ Poset = element poset {
     attribute alignments {text}?,
     attribute labeled {"yes"|"no"}?,
     attribute centered-labels {"yes"|"no"}?,
+    attribute move-intersections {"yes"|"no"}?,
+    attribute show-coordinates {"yes"|"no"}?,
     attribute node-size {text}?,
     attribute node-style {text}?,
     attribute node-stroke {text}?,
@@ -830,6 +841,14 @@ Poset = element poset {
         LabelText?
     }*,
     CommonAttributes
+}
+
+QR-Code = element qr-code {
+    text,
+    attribute at {text}?,
+    attribute lower-left {text}?,
+    attribute center {text}?,
+    attribute dimensions {text}?
 }
 
 Rectangle = element rectangle {
