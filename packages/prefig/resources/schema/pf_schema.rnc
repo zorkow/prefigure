@@ -378,6 +378,7 @@ GraphicalElements =
         Label |
         Legend |
         Line |
+        Molecule |
         Network |
         Parametric-Curve |
         Path |
@@ -648,6 +649,19 @@ Line = element line {
     CommonAttributes,
     LabelAttributes,
     LabelText?
+}
+
+Molecule = element molecule {
+    attribute at {text}?,
+    attribute src {text}?,
+    attribute show-hydrogens {"yes"|"no"}?,
+    attribute show-end-carbons {"yes"|"no"}?,
+    attribute atom-colors {"yes"|"no"}?,
+    attribute bond-thickness {text}?,
+    attribute margin {text}?,
+    attribute font {text}?,
+    CommonAttributes,
+    TemplateElement*
 }
 
 Network = element network {

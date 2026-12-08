@@ -827,6 +827,7 @@
       <ref name="Label"/>
       <ref name="Legend"/>
       <ref name="Line"/>
+      <ref name="Molecule"/>
       <ref name="Network"/>
       <ref name="Parametric-Curve"/>
       <ref name="Path"/>
@@ -1624,6 +1625,53 @@
       <optional>
         <ref name="LabelText"/>
       </optional>
+    </element>
+  </define>
+  <define name="Molecule">
+    <element name="molecule">
+      <optional>
+        <attribute name="at"/>
+      </optional>
+      <optional>
+        <attribute name="src"/>
+      </optional>
+      <optional>
+        <attribute name="show-hydrogens">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="show-end-carbons">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="atom-colors">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="bond-thickness"/>
+      </optional>
+      <optional>
+        <attribute name="margin"/>
+      </optional>
+      <optional>
+        <attribute name="font"/>
+      </optional>
+      <ref name="CommonAttributes"/>
+      <zeroOrMore>
+        <ref name="TemplateElement"/>
+      </zeroOrMore>
     </element>
   </define>
   <define name="Network">

@@ -17,6 +17,7 @@ from . import implicit
 from . import label
 from . import legend
 from . import line
+from . import molecule
 from . import path
 from . import parametric_curve
 from . import point
@@ -61,6 +62,7 @@ tag_dict = {
     'label': label.label,
     'legend': legend.legend,
     'line': line.line,
+    'molecule': molecule.molecule,
     'parametric-curve': parametric_curve.parametric_curve,
     'path': path.path,
     'point': point.point,
