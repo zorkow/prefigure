@@ -387,6 +387,7 @@ GraphicalElements =
         Polygon |
         Poset |
         QR-Code |
+        Reaction |
         Rectangle |
         Riemann-Sum |
         Scatter |
@@ -661,6 +662,21 @@ Molecule = element molecule {
     attribute show-end-carbons {"yes"|"no"}?,
     attribute atom-colors {"yes"|"no"}?,
     attribute bond-thickness {text}?,
+    attribute margin {text}?,
+    attribute font {text}?,
+    CommonAttributes,
+    TemplateElement*
+}
+
+Reaction = element reaction {
+    attribute at {text}?,
+    attribute src {text}?,
+    attribute show-hydrogens {"yes"|"no"}?,
+    attribute show-end-carbons {"yes"|"no"}?,
+    attribute atom-colors {"yes"|"no"}?,
+    attribute bond-thickness {text}?,
+    attribute component-gap {text}?,
+    attribute arrow-gap {text}?,
     attribute margin {text}?,
     attribute font {text}?,
     CommonAttributes,

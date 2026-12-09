@@ -1,17 +1,13 @@
 ## Render a chemical structure described in CML (Chemical Markup Language).
 #
-# This ports the rendering algorithm of the progressiveaccess/cdk-renderer
-# project (its LinkedAtomGenerator, LinkedBondGenerator and SVGRenderer,
-# which extend the CDK's own BasicAtomGenerator/BasicBondGenerator) onto
-# PreFigure's own drawing primitives: a <molecule> element is rewritten
-# into a <coordinates> element containing <line>, <polygon>, <path> and
-# <label> elements, the same way <network> and <poset> build themselves
-# out of ordinary graphical elements.
+# This ports the rendering algorithm based on the CDK (Chemistry Development
+# Kit) base renderer. It uses PreFigure's own drawing primitives: a <molecule>
+# element is rewritten into a <coordinates> element containing <line>,
+# <polygon>, <path> and <label> elements, the same way <network> and <poset>
+# build themselves out of ordinary graphical elements.
 #
-# Unlike the CDK, PreFigure has no 2D structure-diagram layout engine, so
-# a <molecule> always takes its atoms' 2D coordinates directly from CML's
-# atom/@x2 and atom/@y2 -- exactly as the original CLI did when reading an
-# already-laid-out .cml file.
+# Since we don't have a layout engine 2D coordinates are taken directly from
+# CML's atom/@x2 and atom/@y2.
 
 import lxml.etree as ET
 import math
@@ -27,8 +23,7 @@ from . import user_namespace as un
 
 log = logging.getLogger('prefigure')
 
-# Atom colors, ported from AtomColors.java (itself the traditional
-# Jmol/CPK-style coloring also used by Avogadro, PyMOL, etc).
+# Atom colors for the traditional Jmol/CPK-style coloring
 ATOM_COLORS = {
     'H': '#bfbfbf', 'He': '#d9ffff', 'Li': '#cc80ff', 'Be': '#c2ff00',
     'B': '#ffb5b5', 'C': '#909090', 'N': '#3050f8', 'O': '#ff0d0d',
@@ -65,8 +60,7 @@ def atom_color(symbol):
     return ATOM_COLORS.get(symbol, DEFAULT_ATOM_COLOR)
 
 # Hydrogen counts are shown as a subscript using plain Unicode digits
-# rather than markup -- simpler, and it survives being read out loud or
-# copied as plain text, which matters for an accessibility-focused tool.
+# rather than markup -- currently simpler.
 _SUBSCRIPT_DIGITS = str.maketrans('0123456789', '₀₁₂₃₄₅₆₇₈₉')
 
 def _subscript(n):
@@ -124,7 +118,7 @@ def _molecule_container(element):
                      'only the first will be rendered')
     return atom_arrays[0].getparent()
 
-def _read_external_cml(filename, diagram):
+def _parse_xml_file(filename, diagram):
     path = Path(filename)
     external_root = diagram.get_external()
     if diagram.get_environment() == 'pretext':
@@ -139,7 +133,13 @@ def _read_external_cml(filename, diagram):
     except ET.XMLSyntaxError as error:
         log.error(f'CML file "{filename}" is not well-formed XML: {error}')
         return None
-    return _molecule_container(tree.getroot())
+    return tree.getroot()
+
+def _read_external_cml(filename, diagram):
+    root = _parse_xml_file(filename, diagram)
+    if root is None:
+        return None
+    return _molecule_container(root)
 
 def _parse_molecule(container):
     atom_array = _child(container, 'atomArray')
@@ -317,9 +317,8 @@ def _emit_atom_label(atom, neighbor_ids, bond_count, atoms, parent, diagram,
     label_el.text = text
 
 # ------------------------------------------------------------------
-# Bond rendering, ported from BasicBondGenerator and SVGRenderer (the
-# wedge/hash/wavy stereo elements, double/triple/quadruple bond lines,
-# and a ring double bond's shorter inner line).
+# Bond rendering for wedge/hash/wavy stereo elements, double/triple/quadruple
+# bond lines, and a ring double bond's with shorter inner line.
 # ------------------------------------------------------------------
 
 def _new_group(parent, diagram, bond_id):
@@ -476,6 +475,94 @@ def _emit_bond(bond, ring, atoms, parent, diagram, consts):
 
 # ------------------------------------------------------------------
 
+def _common_attrs(element, diagram):
+    show_hydrogens = element.get('show-hydrogens', 'yes') == 'yes'
+    show_end_carbons = element.get('show-end-carbons', 'yes') == 'yes'
+    use_colors = (element.get('atom-colors', 'yes') == 'yes'
+                  and diagram.output_format() != 'tactile')
+    # an integer default: a fractional stroke-width trips an int() cast in
+    # diagram.add_outline's tactile-outline sizing, same as every other
+    # module's thickness default ('1'/'2'/'3') avoids that by being one
+    thickness = element.get('bond-thickness', '1')
+    font = element.get('font', 'serif')
+    margin_attr = element.get('margin', None)
+    return show_hydrogens, show_end_carbons, use_colors, thickness, font, margin_attr
+
+# Renders a fully parsed, positioned atom/bond structure -- the shared tail
+# of both <molecule> (one component) and <reaction> (several, already
+# merged into one combined structure by _lay_out_components). `markers`,
+# when given, is called as markers(bond_group, diagram, consts) after the
+# ordinary bonds are drawn, to add the reaction arrow/"+" signs.
+def _render_structure(atoms, bonds, element, diagram, parent, outline_group,
+                      show_hydrogens, show_end_carbons, use_colors, thickness,
+                      font, margin_attr, markers=None):
+    neighbors = {aid: [] for aid in atoms}
+    bond_count = {aid: 0 for aid in atoms}
+    for bond in bonds:
+        neighbors[bond['a1']].append(bond['a2'])
+        neighbors[bond['a2']].append(bond['a1'])
+        bond_count[bond['a1']] += 1
+        bond_count[bond['a2']] += 1
+
+    if len(bonds) > 0:
+        avg_length = sum(
+            math.hypot(atoms[b['a1']]['x'] - atoms[b['a2']]['x'],
+                      atoms[b['a1']]['y'] - atoms[b['a2']]['y'])
+            for b in bonds
+        ) / len(bonds)
+    else:
+        avg_length = 0
+    if avg_length == 0:
+        avg_length = 1.0
+
+    # Here we are trying to calibrate against the overal size of the canvas
+    # (given as attributes of the diagram). If that is too small things can look
+    # squashed.
+    consts = {
+        'thickness': thickness,
+        'bond_gap': (2.0 / 26.1) * avg_length,
+        'wedge_half_width': (5.0 / 26.1) * avg_length,
+        'dash_interval': (4.5 / 26.1) * avg_length,
+        'wave_amplitude': (5.0 / 26.1) * avg_length,
+        'min_segments': 4,
+        'ring_center_proportion': 0.15,
+        'ideal_ring_size': 6,
+        'min_ringsize_factor': 2.5,
+        'arrowhead_length': 0.4 * avg_length,
+        'arrowhead_half_width': 0.2 * avg_length,
+        'plus_half_size': 0.2 * avg_length,
+    }
+
+    rings = _find_rings(atoms, bonds)
+    bond_rings = _heaviest_rings(bonds, rings)
+
+    element.clear()
+    element.tag = 'coordinates'
+
+    xs = [atom['x'] for atom in atoms.values()]
+    ys = [atom['y'] for atom in atoms.values()]
+    margin = un.valid_eval(margin_attr) if margin_attr is not None else 0.65 * avg_length
+    bbox = (min(xs) - margin, min(ys) - margin, max(xs) + margin, max(ys) + margin)
+    element.set('bbox', f'({bbox[0]},{bbox[1]},{bbox[2]},{bbox[3]})')
+
+    group_el = ET.SubElement(element, 'group')
+    bond_group = ET.SubElement(group_el, 'group')
+    atom_group = ET.SubElement(group_el, 'group')
+
+    for bond in bonds:
+        key = frozenset((bond['a1'], bond['a2']))
+        _emit_bond(bond, bond_rings.get(key), atoms, bond_group, diagram, consts)
+
+    if markers is not None:
+        markers(bond_group, diagram, consts)
+
+    for aid, atom in atoms.items():
+        _emit_atom_label(atom, neighbors[aid], bond_count[aid], atoms,
+                         atom_group, diagram, show_hydrogens,
+                         show_end_carbons, use_colors, font)
+
+    coordinates.coordinates(element, diagram, parent, outline_group)
+
 def molecule(element, diagram, parent, outline_group):
     src = element.get('src', None)
     if src is not None:
@@ -498,77 +585,231 @@ def molecule(element, diagram, parent, outline_group):
         log.error('This <molecule> has no atoms to render')
         return
 
-    show_hydrogens = element.get('show-hydrogens', 'yes') == 'yes'
-    show_end_carbons = element.get('show-end-carbons', 'yes') == 'yes'
-    use_colors = (element.get('atom-colors', 'yes') == 'yes'
-                  and diagram.output_format() != 'tactile')
-    # an integer default: a fractional stroke-width trips an int() cast in
-    # diagram.add_outline's tactile-outline sizing, same as every other
-    # module's thickness default ('1'/'2'/'3') avoids that by being one
-    thickness = element.get('bond-thickness', '1')
-    font = element.get('font', 'serif')
+    attrs = _common_attrs(element, diagram)
+    _render_structure(atoms, bonds, element, diagram, parent, outline_group, *attrs)
 
-    neighbors = {aid: [] for aid in atoms}
-    bond_count = {aid: 0 for aid in atoms}
+# ------------------------------------------------------------------
+# Reaction rendering, effectively uses the regular rendering plus an arrow and
+# "+" signs: each <reactant>/<product> molecule carries its own independent 2D
+# layout, so they're repositioned left-to-right with a gap between same-side
+# neighbours and a larger gap -- for the arrow -- between the reactant and
+# product sides, all at the merged structure's actual vertical centre. Unlike in
+# a normal chemical layout renderer we do not add explicit hydrogens after the
+# fact, which makes our life easier.
+# ------------------------------------------------------------------
+
+def _reaction_roles(reaction_el, role):
+    direct = _children(reaction_el, role)
+    if direct:
+        return direct
+    list_el = _find_first(reaction_el, role + 'List')
+    if list_el is not None:
+        return _children(list_el, role)
+    return []
+
+# A <reactant>/<product> either holds its own CML molecule content
+# directly, or -- the real CML convention, used when several reactions
+# share a <moleculeList> -- a bare <molecule ref="m0"/> pointing at one
+# defined there.
+def _resolve_component(role_el, registry):
+    container = _molecule_container(role_el)
+    if container is not None:
+        return container
+    ref_el = _find_first(role_el, 'molecule')
+    if ref_el is not None:
+        ref = ref_el.get('ref')
+        if ref is not None:
+            resolved = registry.get(ref)
+            if resolved is not None:
+                return resolved
+            log.error('A <reactant>/<product> refers to an unknown molecule '
+                      f'id "{ref}"')
+            return None
+    log.error('A <reactant>/<product> needs either its own CML molecule '
+              'content, or a <molecule ref="..."/> naming one defined in '
+              'a <moleculeList>')
+    return None
+
+def _component_bbox(atoms):
+    xs = [atom['x'] for atom in atoms.values()]
+    ys = [atom['y'] for atom in atoms.values()]
+    return min(xs), min(ys), max(xs), max(ys)
+
+def _translate_component(atoms, bonds, prefix, dx, dy):
+    id_map = {}
+    new_atoms = {}
+    for aid, atom in atoms.items():
+        new_id = f'{prefix}-{aid}'
+        id_map[aid] = new_id
+        new_atom = dict(atom)
+        new_atom['id'] = new_id
+        new_atom['x'] = atom['x'] + dx
+        new_atom['y'] = atom['y'] + dy
+        new_atoms[new_id] = new_atom
+    new_bonds = []
     for bond in bonds:
-        neighbors[bond['a1']].append(bond['a2'])
-        neighbors[bond['a2']].append(bond['a1'])
-        bond_count[bond['a1']] += 1
-        bond_count[bond['a2']] += 1
+        new_bond = dict(bond)
+        new_bond['id'] = f"{prefix}-{bond['id']}"
+        new_bond['a1'] = id_map[bond['a1']]
+        new_bond['a2'] = id_map[bond['a2']]
+        new_bonds.append(new_bond)
+    return new_atoms, new_bonds
 
-    if len(bonds) > 0:
+# Places a left-to-right row of same-side components (all reactants, or
+# all products), each kept at its own native y -- only x is shifted, so
+# no component's own internal layout is distorted. Returns the translated
+# components, the x of each "+" sign between consecutive ones, and the x
+# just past the row's last component (its right edge, including one
+# trailing gap, so the caller can chain the next row/the arrow directly
+# onto it).
+def _lay_out_components(components, prefix, start_x, gap):
+    placed = []
+    plus_positions = []
+    cursor = start_x
+    for i, (atoms, bonds) in enumerate(components):
+        x0, y0, x1, y1 = _component_bbox(atoms)
+        dx = cursor - x0
+        if i > 0:
+            plus_positions.append(cursor - gap / 2)
+        ta, tb = _translate_component(atoms, bonds, f'{prefix}{i + 1}', dx, 0)
+        placed.append((ta, tb))
+        cursor = x1 + dx + gap
+    end_x = cursor - gap if components else start_x
+    return placed, plus_positions, end_x
+
+def _emit_reaction_arrow(parent, diagram, start, end, consts):
+    thickness = consts['thickness']
+    _add_line(parent, diagram, start, end, thickness)
+    dx, dy = end[0] - start[0], end[1] - start[1]
+    length = math.hypot(dx, dy)
+    if length == 0:
+        return
+    ux, uy = dx / length, dy / length
+    px, py = -uy, ux
+    head_len = consts['arrowhead_length']
+    half_w = consts['arrowhead_half_width']
+    back = (end[0] - ux * head_len, end[1] - uy * head_len)
+    _add_line(parent, diagram, end,
+              (back[0] + px * half_w, back[1] + py * half_w), thickness)
+    _add_line(parent, diagram, end,
+              (back[0] - px * half_w, back[1] - py * half_w), thickness)
+
+def _emit_plus(parent, diagram, center, consts):
+    s = consts['plus_half_size']
+    cx, cy = center
+    _add_line(parent, diagram, (cx - s, cy), (cx + s, cy), consts['thickness'])
+    _add_line(parent, diagram, (cx, cy - s), (cx, cy + s), consts['thickness'])
+
+def reaction(element, diagram, parent, outline_group):
+    src = element.get('src', None)
+    if src is not None:
+        root = _parse_xml_file(src, diagram)
+        if root is None:
+            return
+    else:
+        root = element
+
+    reaction_el = _find_first(root, 'reaction')
+    if reaction_el is None:
+        log.error('A <reaction> element needs either a @src attribute '
+                  'naming a CML file, or CML reaction content (a '
+                  '<reactantList>/<productList> of <reactant>/<product> '
+                  'elements, each holding or referring to a molecule) as '
+                  'its own content')
+        return
+
+    # Any <molecule id="..."> with real content, anywhere in the document,
+    # can be referred to by a <reactant>/<product>'s <molecule ref="..."/>
+    # -- the real CML convention for a <moleculeList> shared by several
+    # reactions.
+    registry = {}
+    for molecule_el in _find_all(root, 'molecule'):
+        mid = molecule_el.get('id')
+        if mid is not None and _child(molecule_el, 'atomArray') is not None:
+            registry[mid] = molecule_el
+
+    reactant_els = _reaction_roles(reaction_el, 'reactant')
+    product_els = _reaction_roles(reaction_el, 'product')
+    if len(reactant_els) == 0 and len(product_els) == 0:
+        log.error('This <reaction> has no <reactant>/<product> components '
+                  'to render')
+        return
+
+    def parse_components(role_els, label):
+        components = []
+        for role_el in role_els:
+            container = _resolve_component(role_el, registry)
+            if container is None:
+                return None
+            comp_atoms, comp_bonds = _parse_molecule(container)
+            if comp_atoms is None:
+                return None
+            if len(comp_atoms) == 0:
+                log.error(f'A <reaction> {label} has no atoms to render')
+                return None
+            components.append((comp_atoms, comp_bonds))
+        return components
+
+    reactant_components = parse_components(reactant_els, 'reactant')
+    if reactant_components is None:
+        return
+    product_components = parse_components(product_els, 'product')
+    if product_components is None:
+        return
+
+    all_components = reactant_components + product_components
+    all_bonds = [bond for _, bonds in all_components for bond in bonds]
+    all_atoms = {}
+    for comp_atoms, _ in all_components:
+        all_atoms.update(comp_atoms)
+    if len(all_bonds) > 0:
         avg_length = sum(
-            math.hypot(atoms[b['a1']]['x'] - atoms[b['a2']]['x'],
-                      atoms[b['a1']]['y'] - atoms[b['a2']]['y'])
-            for b in bonds
-        ) / len(bonds)
+            math.hypot(all_atoms[b['a1']]['x'] - all_atoms[b['a2']]['x'],
+                      all_atoms[b['a1']]['y'] - all_atoms[b['a2']]['y'])
+            for b in all_bonds
+        ) / len(all_bonds)
     else:
         avg_length = 0
     if avg_length == 0:
         avg_length = 1.0
 
-    # These are ported as fractions of the average bond length from the
-    # literal on-screen pixel constants in SVGRenderer.java and
-    # BasicBondGenerator.java, which were themselves calibrated against
-    # BasicSceneGenerator's default target bond length of 26.1px. Doing
-    # it this way keeps the whole structure's proportions correct no
-    # matter how the <molecule> is ultimately scaled in the diagram.
-    consts = {
-        'thickness': thickness,
-        'bond_gap': (2.0 / 26.1) * avg_length,
-        'wedge_half_width': (5.0 / 26.1) * avg_length,
-        'dash_interval': (4.5 / 26.1) * avg_length,
-        'wave_amplitude': (5.0 / 26.1) * avg_length,
-        'min_segments': 4,
-        'ring_center_proportion': 0.15,
-        'ideal_ring_size': 6,
-        'min_ringsize_factor': 2.5,
-    }
+    component_gap = element.get('component-gap', None)
+    component_gap = (un.valid_eval(component_gap) if component_gap is not None
+                     else 1.5 * avg_length)
+    arrow_gap = element.get('arrow-gap', None)
+    arrow_gap = (un.valid_eval(arrow_gap) if arrow_gap is not None
+                else 3.0 * avg_length)
 
-    rings = _find_rings(atoms, bonds)
-    bond_rings = _heaviest_rings(bonds, rings)
+    placed_reactants, plus_r, cursor = _lay_out_components(
+        reactant_components, 'r', 0.0, component_gap)
+    arrow_start_x = cursor
+    arrow_end_x = cursor + arrow_gap
+    placed_products, plus_p, _ = _lay_out_components(
+        product_components, 'p', arrow_end_x, component_gap)
 
-    element.clear()
-    element.tag = 'coordinates'
+    atoms = {}
+    bonds = []
+    for ta, tb in placed_reactants + placed_products:
+        atoms.update(ta)
+        bonds.extend(tb)
+    if len(atoms) == 0:
+        log.error('This <reaction> has no atoms to render')
+        return
 
-    xs = [atom['x'] for atom in atoms.values()]
     ys = [atom['y'] for atom in atoms.values()]
-    margin = element.get('margin', None)
-    margin = un.valid_eval(margin) if margin is not None else 0.65 * avg_length
-    bbox = (min(xs) - margin, min(ys) - margin, max(xs) + margin, max(ys) + margin)
-    element.set('bbox', f'({bbox[0]},{bbox[1]},{bbox[2]},{bbox[3]})')
+    center_y = (min(ys) + max(ys)) / 2
+    has_arrow = len(reactant_components) > 0 and len(product_components) > 0
+    plus_positions = [(x, center_y) for x in plus_r + plus_p]
 
-    group_el = ET.SubElement(element, 'group')
-    bond_group = ET.SubElement(group_el, 'group')
-    atom_group = ET.SubElement(group_el, 'group')
+    def markers(bond_group, diagram, consts):
+        if has_arrow:
+            inset = 0.1 * arrow_gap
+            _emit_reaction_arrow(bond_group, diagram,
+                                 (arrow_start_x + inset, center_y),
+                                 (arrow_end_x - inset, center_y), consts)
+        for center in plus_positions:
+            _emit_plus(bond_group, diagram, center, consts)
 
-    for bond in bonds:
-        key = frozenset((bond['a1'], bond['a2']))
-        _emit_bond(bond, bond_rings.get(key), atoms, bond_group, diagram, consts)
-
-    for aid, atom in atoms.items():
-        _emit_atom_label(atom, neighbors[aid], bond_count[aid], atoms,
-                         atom_group, diagram, show_hydrogens,
-                         show_end_carbons, use_colors, font)
-
-    coordinates.coordinates(element, diagram, parent, outline_group)
+    attrs = _common_attrs(element, diagram)
+    _render_structure(atoms, bonds, element, diagram, parent, outline_group,
+                      *attrs, markers=markers)

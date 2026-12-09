@@ -68,6 +68,7 @@ tag_dict = {
     'point': point.point,
     'polygon': polygon.polygon,
     'qr-code': image.qr_code,
+    'reaction': molecule.reaction,
     'read': read.read,
     'rectangle': rectangle.rectangle,
     'repeat': repeat.repeat,

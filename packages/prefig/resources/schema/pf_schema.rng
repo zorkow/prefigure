@@ -836,6 +836,7 @@
       <ref name="Polygon"/>
       <ref name="Poset"/>
       <ref name="QR-Code"/>
+      <ref name="Reaction"/>
       <ref name="Rectangle"/>
       <ref name="Riemann-Sum"/>
       <ref name="Scatter"/>
@@ -1678,6 +1679,59 @@
       </optional>
       <optional>
         <attribute name="bond-thickness"/>
+      </optional>
+      <optional>
+        <attribute name="margin"/>
+      </optional>
+      <optional>
+        <attribute name="font"/>
+      </optional>
+      <ref name="CommonAttributes"/>
+      <zeroOrMore>
+        <ref name="TemplateElement"/>
+      </zeroOrMore>
+    </element>
+  </define>
+  <define name="Reaction">
+    <element name="reaction">
+      <optional>
+        <attribute name="at"/>
+      </optional>
+      <optional>
+        <attribute name="src"/>
+      </optional>
+      <optional>
+        <attribute name="show-hydrogens">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="show-end-carbons">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="atom-colors">
+          <choice>
+            <value>yes</value>
+            <value>no</value>
+          </choice>
+        </attribute>
+      </optional>
+      <optional>
+        <attribute name="bond-thickness"/>
+      </optional>
+      <optional>
+        <attribute name="component-gap"/>
+      </optional>
+      <optional>
+        <attribute name="arrow-gap"/>
       </optional>
       <optional>
         <attribute name="margin"/>
