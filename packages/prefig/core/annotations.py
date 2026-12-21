@@ -95,8 +95,13 @@ def annotate(element, diagram, parent = None):
     el.text = element.get('id')
     annotation.append(el)
 
-    # determine annotation's position
+    # determine annotation's position -- an authored position= attribute
+    # (e.g. chemSpeech's own real navigation-order number, DIAGCESS_
+    # TRANSLATION.md's Gap 6) overrides the sibling counter below, which
+    # still has to run regardless so later siblings without one of their
+    # own keep counting correctly.
     toplevel = (parent.tag == 'annotations')
+    authored_position = element.get('position')
     pos = ET.Element('position')
     if active:
         if toplevel:
@@ -112,7 +117,7 @@ def annotate(element, diagram, parent = None):
             children.append(child)
     else:
         position = 0
-    pos.text = str(position)
+    pos.text = authored_position if authored_position is not None else str(position)
     annotation.append(pos)
 
     # if annotation has a parent, register it with parent
