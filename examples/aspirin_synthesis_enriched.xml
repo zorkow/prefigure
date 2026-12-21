@@ -1,0 +1,8 @@
+<diagram dimensions="(900,300)" margins="5">
+  <coordinates bbox="(-6,-5,40,5)">
+    <reaction at="rxn" src="aspirin_synthesis_enriched.cml"/>
+  </coordinates>
+  <annotations>
+    <annotation ref="rxn" text="The synthesis of aspirin"/>
+  </annotations>
+</diagram>

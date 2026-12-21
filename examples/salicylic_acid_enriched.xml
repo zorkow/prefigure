@@ -1,0 +1,8 @@
+<diagram dimensions="(400,300)" margins="5">
+  <coordinates bbox="(-6,-5,6,5)">
+    <molecule at="mol" src="salicylic_acid_enriched.cml"/>
+  </coordinates>
+  <annotations>
+    <annotation ref="mol" text="Salicylic acid"/>
+  </annotations>
+</diagram>

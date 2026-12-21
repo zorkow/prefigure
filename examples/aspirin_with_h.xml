@@ -1,0 +1,8 @@
+<diagram dimensions="(400,300)" margins="5">
+  <coordinates bbox="(-6,-5,6,5)">
+    <molecule at="mol" src="aspirin_with_h.cml"/>
+  </coordinates>
+  <annotations>
+    <annotation ref="mol" text="Aspirin"/>
+  </annotations>
+</diagram>

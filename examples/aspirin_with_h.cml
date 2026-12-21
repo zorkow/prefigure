@@ -1,0 +1,109 @@
+<?xml version="1.0"?>
+<molecule xmlns="http://www.xml-cml.org/schema" id="as4">
+  <atomArray>
+    <atom id="a1" elementType="C" x2="0.0" y2="-2.0" formalCharge="0" hydrogenCount="3">
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@181f2388</scalar>
+    </atom>
+    <atom id="a2" elementType="C" x2="1.7321" y2="1.0" formalCharge="0" hydrogenCount="1">
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@6deda1cd</scalar>
+      <scalar dictRef="cdk:aromaticAtom" />
+    </atom>
+    <atom id="a3" elementType="C" x2="1.7321" y2="0.0" formalCharge="0" hydrogenCount="1">
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@9be1984</scalar>
+      <scalar dictRef="cdk:aromaticAtom" />
+    </atom>
+    <atom id="a4" elementType="C" x2="0.866" y2="1.5" formalCharge="0" hydrogenCount="1">
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@2c4b747a</scalar>
+      <scalar dictRef="cdk:aromaticAtom" />
+    </atom>
+    <atom id="a5" elementType="C" x2="0.866" y2="-0.5" formalCharge="0" hydrogenCount="1">
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@3b63f49e</scalar>
+      <scalar dictRef="cdk:aromaticAtom" />
+    </atom>
+    <atom id="a6" elementType="C" x2="-0.866" y2="-1.5" formalCharge="0" hydrogenCount="0">
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@3b00c9f6</scalar>
+    </atom>
+    <atom id="a7" elementType="C" x2="0.0" y2="1.0" formalCharge="0" hydrogenCount="0">
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@428b852b</scalar>
+      <scalar dictRef="cdk:aromaticAtom" />
+    </atom>
+    <atom id="a8" elementType="C" x2="0.0" y2="0.0" formalCharge="0" hydrogenCount="0">
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@3514d1a4</scalar>
+      <scalar dictRef="cdk:aromaticAtom" />
+    </atom>
+    <atom id="a9" elementType="C" x2="-0.866" y2="1.5" formalCharge="0" hydrogenCount="0">
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@1177049c</scalar>
+    </atom>
+    <atom id="a10" elementType="O" x2="-1.7321" y2="-2.0" formalCharge="0" hydrogenCount="0">
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@2c05303d</scalar>
+    </atom>
+    <atom id="a11" elementType="O" x2="-0.866" y2="2.5" formalCharge="0" hydrogenCount="0">
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@32394a4b</scalar>
+    </atom>
+    <atom id="a12" elementType="O" x2="-1.7321" y2="1.0" formalCharge="0" hydrogenCount="1">
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@21b33459</scalar>
+    </atom>
+    <atom id="a13" elementType="O" x2="-0.866" y2="-0.5" formalCharge="0" hydrogenCount="0">
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@8499717</scalar>
+    </atom>
+    <atom id="a14" elementType="H" x2="-0.7500165005445198" y2="-3.2990285789431084" formalCharge="0" hydrogenCount="0">
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@dc8cafb</scalar>
+    </atom>
+    <atom id="a15" elementType="H" x2="1.2990285789431084" y2="-2.75001650054452" formalCharge="0" hydrogenCount="0">
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@75dbb21b</scalar>
+    </atom>
+    <atom id="a16" elementType="H" x2="0.7500165005445201" y2="-0.7009714210568916" formalCharge="0" hydrogenCount="0">
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@4df25105</scalar>
+    </atom>
+    <atom id="a17" elementType="H" x2="3.0311241195639016" y2="1.7500242241362811" formalCharge="0" hydrogenCount="0">
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@9478683</scalar>
+    </atom>
+    <atom id="a18" elementType="H" x2="3.031124119563901" y2="-0.7500242241362818" formalCharge="0" hydrogenCount="0">
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@42930a42</scalar>
+    </atom>
+    <atom id="a19" elementType="H" x2="0.8659625015974679" y2="2.99999999953129" formalCharge="0" hydrogenCount="0">
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@6a702361</scalar>
+    </atom>
+    <atom id="a20" elementType="H" x2="0.8659625015974672" y2="-1.99999999953129" formalCharge="0" hydrogenCount="0">
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@35d53d53</scalar>
+    </atom>
+    <atom id="a21" elementType="H" x2="-3.031166076546975" y2="0.25004844905497414" formalCharge="0" hydrogenCount="0">
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@93d6f4</scalar>
+    </atom>
+  </atomArray>
+  <bondArray>
+    <bond id="b1" atomRefs2="a1 a6" order="S" />
+    <bond id="b2" atomRefs2="a2 a3" order="D">
+      <bondType dictRef="cdk:aromaticBond" />
+    </bond>
+    <bond id="b3" atomRefs2="a2 a4" order="S">
+      <bondType dictRef="cdk:aromaticBond" />
+    </bond>
+    <bond id="b4" atomRefs2="a3 a5" order="S">
+      <bondType dictRef="cdk:aromaticBond" />
+    </bond>
+    <bond id="b5" atomRefs2="a4 a7" order="D">
+      <bondType dictRef="cdk:aromaticBond" />
+    </bond>
+    <bond id="b6" atomRefs2="a5 a8" order="D">
+      <bondType dictRef="cdk:aromaticBond" />
+    </bond>
+    <bond id="b7" atomRefs2="a6 a10" order="D" />
+    <bond id="b8" atomRefs2="a6 a13" order="S" />
+    <bond id="b9" atomRefs2="a7 a8" order="S">
+      <bondType dictRef="cdk:aromaticBond" />
+    </bond>
+    <bond id="b10" atomRefs2="a7 a9" order="S" />
+    <bond id="b11" atomRefs2="a8 a13" order="S" />
+    <bond id="b12" atomRefs2="a9 a11" order="D" />
+    <bond id="b13" atomRefs2="a9 a12" order="S" />
+    <bond id="b14" atomRefs2="a1 a14" order="S" />
+    <bond id="b15" atomRefs2="a1 a15" order="S" />
+    <bond id="b16" atomRefs2="a1 a16" order="S" />
+    <bond id="b17" atomRefs2="a2 a17" order="S" />
+    <bond id="b18" atomRefs2="a3 a18" order="S" />
+    <bond id="b19" atomRefs2="a4 a19" order="S" />
+    <bond id="b20" atomRefs2="a5 a20" order="S" />
+    <bond id="b21" atomRefs2="a12 a21" order="S" />
+  </bondArray>
+<atomSet id="as1" title="Isolated ring" size="6" condensed="C C C C C C" formula="C6">a7 a8 a5 a3 a2 a4</atomSet><atomSet id="as3" title="Functional group" size="5" condensed="C O C O C" formula="C3O2" name="Ester">a1 a6 a10 a13 a8</atomSet><atomSet id="as2" title="Functional group" size="3" condensed="C O O" formula="CO2" name="Carboxylic acid">a9 a11 a12</atomSet></molecule>

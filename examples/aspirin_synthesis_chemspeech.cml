@@ -1,0 +1,253 @@
+<?xml version="1.0"?>
+<reaction xmlns="http://www.xml-cml.org/schema">
+  <reactantList>
+    <reactant>
+      <molecule>
+  <atomArray>
+    <atom id="a1" elementType="O" x2="0.0" y2="0.9104" formalCharge="0" hydrogenCount="1">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=REACTANT, ordinal=1, name=O H C O C C H C H C H C H C O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@7dd6aa3e</scalar>
+    </atom>
+    <atom id="a2" elementType="C" x2="0.8140000000000003" y2="-0.3495" formalCharge="0" hydrogenCount="0">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=REACTANT, ordinal=1, name=O H C O C C H C H C H C H C O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@1bf64e55</scalar>
+    </atom>
+    <atom id="a3" elementType="O" x2="0.13000000000000034" y2="-1.6844" formalCharge="0" hydrogenCount="0">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=REACTANT, ordinal=1, name=O H C O C C H C H C H C H C O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@51b4ab43</scalar>
+    </atom>
+    <atom id="a4" elementType="C" x2="2.3122000000000003" y2="-0.2745" formalCharge="0" hydrogenCount="0">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=REACTANT, ordinal=1, name=O H C O C C H C H C H C H C O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@50f95c8</scalar>
+      <scalar dictRef="cdk:aromaticAtom" />
+    </atom>
+    <atom id="a5" elementType="C" x2="3.1262000000000003" y2="-1.5344" formalCharge="0" hydrogenCount="1">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=REACTANT, ordinal=1, name=O H C O C C H C H C H C H C O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@5710598e</scalar>
+      <scalar dictRef="cdk:aromaticAtom" />
+    </atom>
+    <atom id="a6" elementType="C" x2="4.6243" y2="-1.4594" formalCharge="0" hydrogenCount="1">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=REACTANT, ordinal=1, name=O H C O C C H C H C H C H C O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@7ebd31df</scalar>
+      <scalar dictRef="cdk:aromaticAtom" />
+    </atom>
+    <atom id="a7" elementType="C" x2="5.308400000000001" y2="-0.1244" formalCharge="0" hydrogenCount="1">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=REACTANT, ordinal=1, name=O H C O C C H C H C H C H C O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@a2763f8</scalar>
+      <scalar dictRef="cdk:aromaticAtom" />
+    </atom>
+    <atom id="a8" elementType="C" x2="4.494400000000001" y2="1.1355" formalCharge="0" hydrogenCount="1">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=REACTANT, ordinal=1, name=O H C O C C H C H C H C H C O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@73ff16a1</scalar>
+      <scalar dictRef="cdk:aromaticAtom" />
+    </atom>
+    <atom id="a9" elementType="C" x2="2.9963" y2="1.0604" formalCharge="0" hydrogenCount="0">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=REACTANT, ordinal=1, name=O H C O C C H C H C H C H C O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@26f6ed79</scalar>
+      <scalar dictRef="cdk:aromaticAtom" />
+    </atom>
+    <atom id="a10" elementType="O" x2="2.1822000000000004" y2="2.3203" formalCharge="0" hydrogenCount="1">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=REACTANT, ordinal=1, name=O H C O C C H C H C H C H C O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@315203b1</scalar>
+    </atom>
+  </atomArray>
+  <bondArray>
+    <bond id="b1" atomRefs2="a1 a2" order="S" />
+    <bond id="b2" atomRefs2="a2 a3" order="D" />
+    <bond id="b3" atomRefs2="a2 a4" order="S" />
+    <bond id="b4" atomRefs2="a4 a5" order="S">
+      <bondType dictRef="cdk:aromaticBond" />
+    </bond>
+    <bond id="b5" atomRefs2="a5 a6" order="D">
+      <bondType dictRef="cdk:aromaticBond" />
+    </bond>
+    <bond id="b6" atomRefs2="a6 a7" order="S">
+      <bondType dictRef="cdk:aromaticBond" />
+    </bond>
+    <bond id="b7" atomRefs2="a7 a8" order="D">
+      <bondType dictRef="cdk:aromaticBond" />
+    </bond>
+    <bond id="b8" atomRefs2="a8 a9" order="S">
+      <bondType dictRef="cdk:aromaticBond" />
+    </bond>
+    <bond id="b9" atomRefs2="a9 a10" order="S" />
+    <bond id="b10" atomRefs2="a9 a4" order="D">
+      <bondType dictRef="cdk:aromaticBond" />
+    </bond>
+  </bondArray>
+  <atomSet id="as1" title="Isolated ring" size="6" condensed="C C C H C H C H C H" formula="C6H4">a8 a5 a4 a9 a7 a6</atomSet>
+  <atomSet id="as4" title="Functional group" size="3" condensed="O H C O" formula="CHO2" name="Carboxylic acid">a2 a3 a1</atomSet>
+  <atomSet id="as3" title="Functional group" size="1" condensed="O H" formula="HO" name="Hydroxyl">a10</atomSet>
+</molecule>
+    </reactant>
+    <reactant>
+      <molecule>
+  <atomArray>
+    <atom id="a11" elementType="C" x2="10.3084" y2="0.8571" formalCharge="0" hydrogenCount="3">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=REACTANT, ordinal=2, name=C H3 C O O C C H3 O]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@488897ef</scalar>
+    </atom>
+    <atom id="a12" elementType="C" x2="11.607500000000002" y2="0.1071" formalCharge="0" hydrogenCount="0">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=REACTANT, ordinal=2, name=C H3 C O O C C H3 O]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@79200f8</scalar>
+    </atom>
+    <atom id="a13" elementType="O" x2="11.607500000000002" y2="-1.3929" formalCharge="0" hydrogenCount="0">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=REACTANT, ordinal=2, name=C H3 C O O C C H3 O]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@25171df2</scalar>
+    </atom>
+    <atom id="a14" elementType="O" x2="12.906500000000001" y2="0.8571" formalCharge="0" hydrogenCount="0">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=REACTANT, ordinal=2, name=C H3 C O O C C H3 O]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@43a8960</scalar>
+    </atom>
+    <atom id="a15" elementType="C" x2="14.2055" y2="0.1071" formalCharge="0" hydrogenCount="0">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=REACTANT, ordinal=2, name=C H3 C O O C C H3 O]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@88151e7</scalar>
+    </atom>
+    <atom id="a16" elementType="C" x2="15.504600000000002" y2="0.8571" formalCharge="0" hydrogenCount="3">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=REACTANT, ordinal=2, name=C H3 C O O C C H3 O]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@1f8315cf</scalar>
+    </atom>
+    <atom id="a17" elementType="O" x2="14.2055" y2="-1.3929" formalCharge="0" hydrogenCount="0">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=REACTANT, ordinal=2, name=C H3 C O O C C H3 O]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@2e66340</scalar>
+    </atom>
+  </atomArray>
+  <bondArray>
+    <bond id="b11" atomRefs2="a11 a12" order="S" />
+    <bond id="b12" atomRefs2="a12 a13" order="D" />
+    <bond id="b13" atomRefs2="a12 a14" order="S" />
+    <bond id="b14" atomRefs2="a14 a15" order="S" />
+    <bond id="b15" atomRefs2="a15 a16" order="S" />
+    <bond id="b16" atomRefs2="a15 a17" order="D" />
+  </bondArray>
+  <atomSet id="as8" title="Functional group" size="5" condensed="C H3 C O C O" formula="C3H3O2" name="Ester">a11 a12 a13 a14 a15</atomSet>
+  <atomSet id="as7" title="Functional group" size="3" condensed="C O C H3" formula="C2H3O" name="Carbonyl with Carbon">a15 a17 a16</atomSet>
+</molecule>
+    </reactant>
+  </reactantList>
+  <productList>
+    <product>
+      <molecule>
+  <atomArray>
+    <atom id="a18" elementType="C" x2="32.3266" y2="-1.2868" formalCharge="0" hydrogenCount="3">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=PRODUCT, ordinal=1, name=C H3 C O O C C H C H C H C H C C O O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@57e1bc88</scalar>
+    </atom>
+    <atom id="a19" elementType="C" x2="31.213" y2="-0.2818" formalCharge="0" hydrogenCount="0">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=PRODUCT, ordinal=1, name=C H3 C O O C C H C H C H C H C C O O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@66ac3957</scalar>
+    </atom>
+    <atom id="a20" elementType="O" x2="31.526500000000002" y2="1.185" formalCharge="0" hydrogenCount="0">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=PRODUCT, ordinal=1, name=C H3 C O O C C H C H C H C H C C O O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@8da0e54</scalar>
+    </atom>
+    <atom id="a21" elementType="O" x2="29.7859" y2="-0.7438" formalCharge="0" hydrogenCount="0">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=PRODUCT, ordinal=1, name=C H3 C O O C C H C H C H C H C C O O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@7af8b02</scalar>
+    </atom>
+    <atom id="a22" elementType="C" x2="28.672300000000003" y2="0.2612" formalCharge="0" hydrogenCount="0">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=PRODUCT, ordinal=1, name=C H3 C O O C C H C H C H C H C C O O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@5d706283</scalar>
+      <scalar dictRef="cdk:aromaticAtom" />
+    </atom>
+    <atom id="a23" elementType="C" x2="28.9858" y2="1.7281" formalCharge="0" hydrogenCount="1">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=PRODUCT, ordinal=1, name=C H3 C O O C C H C H C H C H C C O O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@5a118efb</scalar>
+      <scalar dictRef="cdk:aromaticAtom" />
+    </atom>
+    <atom id="a24" elementType="C" x2="27.872300000000003" y2="2.733" formalCharge="0" hydrogenCount="1">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=PRODUCT, ordinal=1, name=C H3 C O O C C H C H C H C H C C O O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@2618343</scalar>
+      <scalar dictRef="cdk:aromaticAtom" />
+    </atom>
+    <atom id="a25" elementType="C" x2="26.445200000000003" y2="2.2711" formalCharge="0" hydrogenCount="1">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=PRODUCT, ordinal=1, name=C H3 C O O C C H C H C H C H C C O O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@796dff96</scalar>
+      <scalar dictRef="cdk:aromaticAtom" />
+    </atom>
+    <atom id="a26" elementType="C" x2="26.131600000000002" y2="0.8043" formalCharge="0" hydrogenCount="1">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=PRODUCT, ordinal=1, name=C H3 C O O C C H C H C H C H C C O O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@27d7ee42</scalar>
+      <scalar dictRef="cdk:aromaticAtom" />
+    </atom>
+    <atom id="a27" elementType="C" x2="27.245200000000004" y2="-0.2007" formalCharge="0" hydrogenCount="0">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=PRODUCT, ordinal=1, name=C H3 C O O C C H C H C H C H C C O O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@7167ca15</scalar>
+      <scalar dictRef="cdk:aromaticAtom" />
+    </atom>
+    <atom id="a28" elementType="C" x2="26.931700000000003" y2="-1.6676" formalCharge="0" hydrogenCount="0">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=PRODUCT, ordinal=1, name=C H3 C O O C C H C H C H C H C C O O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@7f9224e1</scalar>
+    </atom>
+    <atom id="a29" elementType="O" x2="28.0453" y2="-2.6725" formalCharge="0" hydrogenCount="0">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=PRODUCT, ordinal=1, name=C H3 C O O C C H C H C H C H C C O O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@6915e5ca</scalar>
+    </atom>
+    <atom id="a30" elementType="O" x2="25.504600000000003" y2="-2.1295" formalCharge="0" hydrogenCount="1">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=PRODUCT, ordinal=1, name=C H3 C O O C C H C H C H C H C C O O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@71a8a354</scalar>
+    </atom>
+  </atomArray>
+  <bondArray>
+    <bond id="b17" atomRefs2="a18 a19" order="S" />
+    <bond id="b18" atomRefs2="a19 a20" order="D" />
+    <bond id="b19" atomRefs2="a19 a21" order="S" />
+    <bond id="b20" atomRefs2="a21 a22" order="S" />
+    <bond id="b21" atomRefs2="a22 a23" order="D">
+      <bondType dictRef="cdk:aromaticBond" />
+    </bond>
+    <bond id="b22" atomRefs2="a23 a24" order="S">
+      <bondType dictRef="cdk:aromaticBond" />
+    </bond>
+    <bond id="b23" atomRefs2="a24 a25" order="D">
+      <bondType dictRef="cdk:aromaticBond" />
+    </bond>
+    <bond id="b24" atomRefs2="a25 a26" order="S">
+      <bondType dictRef="cdk:aromaticBond" />
+    </bond>
+    <bond id="b25" atomRefs2="a26 a27" order="D">
+      <bondType dictRef="cdk:aromaticBond" />
+    </bond>
+    <bond id="b26" atomRefs2="a27 a28" order="S" />
+    <bond id="b27" atomRefs2="a28 a29" order="D" />
+    <bond id="b28" atomRefs2="a28 a30" order="S" />
+    <bond id="b29" atomRefs2="a27 a22" order="S">
+      <bondType dictRef="cdk:aromaticBond" />
+    </bond>
+  </bondArray>
+  <atomSet id="as2" title="Isolated ring" size="6" condensed="C C C H C H C H C H" formula="C6H4">a27 a22 a24 a25 a26 a23</atomSet>
+  <atomSet id="as9" title="Functional group" size="5" condensed="C H3 C O C O" formula="C3H3O2" name="Ester">a18 a19 a20 a21 a22</atomSet>
+  <atomSet id="as5" title="Functional group" size="3" condensed="C O H O" formula="CHO2" name="Carboxylic acid">a28 a29 a30</atomSet>
+</molecule>
+    </product>
+    <product>
+      <molecule>
+  <atomArray>
+    <atom id="a31" elementType="C" x2="37.3266" y2="-0.75" formalCharge="0" hydrogenCount="3">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=PRODUCT, ordinal=2, name=C H3 C O O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@1676f27f</scalar>
+    </atom>
+    <atom id="a32" elementType="C" x2="38.6256" y2="0.0" formalCharge="0" hydrogenCount="0">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=PRODUCT, ordinal=2, name=C H3 C O O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@227051e6</scalar>
+    </atom>
+    <atom id="a33" elementType="O" x2="38.6256" y2="1.5" formalCharge="0" hydrogenCount="0">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=PRODUCT, ordinal=2, name=C H3 C O O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@1bd99de6</scalar>
+    </atom>
+    <atom id="a34" elementType="O" x2="39.9246" y2="-0.75" formalCharge="0" hydrogenCount="1">
+      <scalar title="com.progressiveaccess.reaction.tag" dataType="xsd:string">ReactionTag[role=PRODUCT, ordinal=2, name=C H3 C O O H]</scalar>
+      <scalar title="SMARTS.INVARIANTS" dataType="xsd:string">org.openscience.cdk.isomorphism.matchers.smarts.SMARTSAtomInvariants@1069cbf2</scalar>
+    </atom>
+  </atomArray>
+  <bondArray>
+    <bond id="b30" atomRefs2="a31 a32" order="S" />
+    <bond id="b31" atomRefs2="a32 a33" order="D" />
+    <bond id="b32" atomRefs2="a32 a34" order="S" />
+  </bondArray>
+  <atomSet id="as6" title="Functional group" size="3" condensed="C O H O" formula="CHO2" name="Carboxylic acid">a32 a33 a34</atomSet>
+  <atomSet id="as10" title="Functional group" size="1" condensed="C H3" formula="CH3" name="Methyl">a31</atomSet>
+</molecule>
+    </product>
+  </productList>
+</reaction>

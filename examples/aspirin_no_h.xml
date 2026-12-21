@@ -1,0 +1,42 @@
+<diagram dimensions="(400,300)" margins="5">
+  <coordinates bbox="(-6,-5,6,5)">
+    <molecule at="mol" src="aspirin_no_h.cml"/>
+  </coordinates>
+  <annotations>
+    <annotation ref="mol" kind="molecule" text="Aspirin (acetylsalicylic acid), C9H8O4">
+      <annotation ref="mol-as1" kind="ring" text="The benzene ring at the core of the molecule">
+        <annotation ref="a2" kind="atom" text="Carbon, bonded to 1 hydrogen"/>
+        <annotation ref="a3" kind="atom" text="Carbon, bonded to 1 hydrogen"/>
+        <annotation ref="a4" kind="atom" text="Carbon, bonded to 1 hydrogen"/>
+        <annotation ref="a5" kind="atom" text="Carbon, bonded to 1 hydrogen"/>
+        <annotation ref="a7" kind="atom" text="Carbon, ring carbon bonded to the carboxylic acid group"/>
+        <annotation ref="a8" kind="atom" text="Carbon, ring carbon bonded to the ester oxygen"/>
+      </annotation>
+      <annotation ref="mol-as2" kind="functional-group" text="A carboxylic acid group">
+        <annotation ref="a9" kind="atom" text="Carbon"/>
+        <annotation ref="a11" kind="atom" text="Oxygen, double-bonded to the carbon (C=O)"/>
+        <annotation ref="a12" kind="atom" text="Oxygen, bonded to 1 hydrogen (hydroxyl)"/>
+      </annotation>
+      <annotation ref="mol-as3" kind="functional-group" text="An acetate ester group">
+        <annotation ref="a1" kind="atom" text="Carbon, bonded to 3 hydrogens (methyl)"/>
+        <annotation ref="a6" kind="atom" text="Carbon, the ester's carbonyl carbon"/>
+        <annotation ref="a10" kind="atom" text="Oxygen, double-bonded to the carbonyl carbon (C=O)"/>
+        <annotation ref="a13" kind="atom" text="Oxygen, the ester linkage back to the ring"/>
+        <annotation ref="a8" kind="atom" text="Carbon, shared with the ring -- bonded to the ester oxygen"/>
+      </annotation>
+      <annotation ref="b1" kind="bond" text="a single bond"/>
+      <annotation ref="b2" kind="bond" text="a double bond"/>
+      <annotation ref="b3" kind="bond" text="a single bond"/>
+      <annotation ref="b4" kind="bond" text="a single bond"/>
+      <annotation ref="b5" kind="bond" text="a double bond"/>
+      <annotation ref="b6" kind="bond" text="a double bond"/>
+      <annotation ref="b7" kind="bond" text="a double bond"/>
+      <annotation ref="b8" kind="bond" text="a single bond"/>
+      <annotation ref="b9" kind="bond" text="a single bond"/>
+      <annotation ref="b10" kind="bond" text="a single bond"/>
+      <annotation ref="b11" kind="bond" text="a single bond"/>
+      <annotation ref="b12" kind="bond" text="a double bond"/>
+      <annotation ref="b13" kind="bond" text="a single bond"/>
+    </annotation>
+  </annotations>
+</diagram>

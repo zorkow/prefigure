@@ -1,0 +1,412 @@
+<!--
+  Illustrative example for DIAGCESS_TRANSLATION.md (repo root), companion
+  to examples/aspirin_diagcess_translation.xml: the PreFigure annotation
+  tree siramesine's molecule would carry under that document's proposed
+  schema (<components active= passive=>, no per-bond annotations, real
+  resolved speech text, subject= for atoms shared between atomSets, and an
+  explicit position= on every annotation, carrying chemSpeech's own real
+  navigation-order number straight through—not left to sibling document
+  order, which this molecule's own CML atomSet text doesn't actually
+  preserve; see DIAGCESS_TRANSLATION.md's Gap 6).
+
+  Produced mechanically from chemSpeech's own real native diagcess output
+  (Progressive/Production/chemSpeech's demo/siramesine.xml) by a small
+  translator script, not hand-transcribed—siramesine's fused/spiro ring
+  system (10 overlapping atomSets, 6 atoms shared between two atomSets
+  apiece) makes hand transcription impractical and this molecule a good
+  stress test for the proposed schema. Not buildable against today's
+  PreFigure, for the same reason as the aspirin example (`annotate()`
+  doesn't yet pass through non-`annotation` children).
+
+  Two things this molecule's extra complexity surfaced that aspirin's
+  simpler case didn't:
+
+  - A `<neighbour>` describing a fused- or spiro-ring boundary can carry
+    MORE than one bridging atom (chemSpeech's native format allows several
+    `<via type="Bridge atom">` elements on one neighbour, e.g. "Fused via
+    bridge atom Carbon 2, bridge atom Carbon 1 and shared double bond").
+    This translation keeps only the first bridging atom in `via=`, since
+    the proposed schema's `via=` only holds one id—a real simplification
+    this example surfaces, not a faithful one. If `<neighbours>` is
+    implemented, `via=` likely needs to become a comma-separated list (the
+    same pattern just adopted for `<components>`) to carry this correctly.
+  - The same "Carbon -1" / "bridge atom Carbon -1" position-numbering
+    oddity noted for the single/double bond case elsewhere shows up here
+    too, for spiro/bridge neighbour text specifically (e.g. "Spiro atom
+    Carbon -1 to Ring with 6 elements."). Preserved verbatim, not
+    corrected, for the same reason as the known single/double bond issue:
+    this file's purpose is a faithful translation, not a corrected one.
+-->
+<annotations>
+<annotation ref="mol" kind="molecule" position="0" text="Molecule consisting of fused ring system with 2 subrings, ring with 6 elements, aliphatic chain of length 4, fused ring system with 2 subrings, ring with 6 elements and functional group C F.">
+  <components active="a1-as3,a2-as6,a3,a4,a5,a6,a7,a8,a9,a10,a11-as7,a12-as6,a13,a14-as10,a15,a16,a17-as3,a18,a19,a20,a21,a22,a23,a24,a25,a26,a27,a28,a29,a30,a31,a32,a33,a34" passive="b1,b2,b3,b4,b5,b6,b7,b8,b9,b10,b11,b12,b13,b14,b15,b16,b17,b18,b19,b20,b21,b22,b23,b24,b25,b26,b27,b28,b29,b30,b31,b32,b33,b34,b35,b36,b37,b38,b39"/>
+  <annotation ref="as1" kind="ring" position="1" title="Fused ring" text="Fused ring system with 2 subrings. Substitution at position 5.">
+    <components active="a1-as3,a6,a7,a11-as7,a13,a17-as3,a23,a27,a32" passive="b2,b7,b13,b14,b15,b19,b24,b25,b34,b35"/>
+    <neighbours>
+      <neighbour relation="shared-atom" ref="as7" via="a11-as7" text="Spiro atom Carbon -1 to Ring with 6 elements."/>
+    </neighbours>
+    <annotation ref="as3" kind="ring" position="1" title="Subring" text="Subring with 5 elements. Oxygen at position 1. Doubly bonded between positions 3 and 4. Substitutions at positions 3, 4 and 5.">
+      <components active="a1-as3,a11-as7,a17-as3,a23,a32" passive="b13,b15,b19,b34,b35"/>
+      <neighbours>
+        <neighbour relation="shared-atom" ref="as2" via="a1-as3" text="Fused via bridge atom Carbon 2, bridge atom Carbon 1 and shared double bond."/>
+        <neighbour relation="shared-atom" ref="as7" via="a11-as7" text="Spiro atom Carbon 5 to Ring with 6 elements."/>
+      </neighbours>
+      <annotation ref="a32" kind="atom" position="1" element="Oxygen" text="Oxygen 1">
+        <components passive="b34,b35"/>
+        <neighbours>
+          <neighbour location="internal" ref="a23" via="b34" order="single" text="single bonded to Carbon 2"/>
+          <neighbour location="internal" ref="a11-as7" via="b35" order="single" text="single bonded to Carbon 5"/>
+        </neighbours>
+      </annotation>
+      <annotation ref="a23" kind="atom" position="2" element="Carbon" text="Carbon 2 bonded to 2 hydrogens">
+        <components passive="b19,b34"/>
+        <neighbours>
+          <neighbour location="internal" ref="a1-as3" via="b19" order="single" text="single bonded to Carbon 3"/>
+          <neighbour location="internal" ref="a32" via="b34" order="single" text="single bonded to Oxygen 1"/>
+        </neighbours>
+      </annotation>
+      <annotation ref="a1-as3" subject="a1" kind="atom" position="3" element="Carbon" text="Carbon 3">
+        <components passive="b13,b19"/>
+        <neighbours>
+          <neighbour location="external" ref="a7" via="b2" order="single" text="doubly bonded to Fused ring system with 2 subrings."/>
+          <neighbour location="internal" ref="a17-as3" via="b13" order="double" text="doubly bonded to Carbon 4"/>
+          <neighbour location="internal" ref="a23" via="b19" order="single" text="single bonded to Carbon 2"/>
+        </neighbours>
+      </annotation>
+      <annotation ref="a17-as3" subject="a17" kind="atom" position="4" element="Carbon" text="Carbon 4">
+        <components passive="b13,b15"/>
+        <neighbours>
+          <neighbour location="internal" ref="a1-as3" via="b13" order="double" text="doubly bonded to Carbon 3"/>
+          <neighbour location="external" ref="a6" via="b14" order="single" text="doubly bonded to Fused ring system with 2 subrings."/>
+          <neighbour location="internal" ref="a11-as7" via="b15" order="single" text="single bonded to Carbon 5"/>
+        </neighbours>
+      </annotation>
+      <annotation ref="a11" subject="a11" kind="atom" position="5" element="Carbon" text="Carbon 5">
+        <components passive="b15,b35"/>
+        <neighbours>
+          <neighbour location="internal" ref="a17-as3" via="b15" order="single" text="single bonded to Carbon 4"/>
+          <neighbour location="external" ref="a25" via="b20" order="single" text="single bonded to Ring with 6 elements."/>
+          <neighbour location="external" ref="a28" via="b26" order="single" text="single bonded to Ring with 6 elements."/>
+          <neighbour location="internal" ref="a32" via="b35" order="single" text="single bonded to Oxygen 1"/>
+        </neighbours>
+      </annotation>
+    </annotation>
+    <annotation ref="as2" kind="ring" position="2" title="Subring" text="Subring with 6 elements. Doubly bonded between positions 1 and 2, doubly bonded between positions 3 and 4 and doubly bonded between positions 5 and 6. Substitutions at positions 1 and 2.">
+      <components active="a1-as3,a6,a7,a13,a17-as3,a27" passive="b2,b7,b13,b14,b24,b25"/>
+      <neighbours>
+        <neighbour relation="shared-atom" ref="as3" via="a1-as3" text="Fused via bridge atom Carbon 3, bridge atom Carbon 4 and shared double bond."/>
+        <neighbour relation="bond" ref="as7" via="b15" order="single" text="single bonded to Ring with 6 elements."/>
+      </neighbours>
+      <annotation ref="a17" subject="a17" kind="atom" position="1" element="Carbon" text="Carbon 1">
+        <components passive="b13,b14"/>
+        <neighbours>
+          <neighbour location="internal" ref="a1-as3" via="b13" order="double" text="doubly bonded to Carbon 2"/>
+          <neighbour location="internal" ref="a6" via="b14" order="single" text="doubly bonded to Carbon 6"/>
+          <neighbour location="external" ref="a11-as7" via="b15" order="single" text="single bonded to Fused ring system with 2 subrings."/>
+        </neighbours>
+      </annotation>
+      <annotation ref="a1" subject="a1" kind="atom" position="2" element="Carbon" text="Carbon 2">
+        <components passive="b2,b13"/>
+        <neighbours>
+          <neighbour location="internal" ref="a7" via="b2" order="single" text="doubly bonded to Carbon 3"/>
+          <neighbour location="internal" ref="a17-as3" via="b13" order="double" text="doubly bonded to Carbon 1"/>
+          <neighbour location="external" ref="a23" via="b19" order="single" text="single bonded to Fused ring system with 2 subrings."/>
+        </neighbours>
+      </annotation>
+      <annotation ref="a7" kind="atom" position="3" element="Carbon" text="Carbon 3 bonded to 1 hydrogen">
+        <components passive="b2,b7"/>
+        <neighbours>
+          <neighbour location="internal" ref="a1-as3" via="b2" order="single" text="doubly bonded to Carbon 2"/>
+          <neighbour location="internal" ref="a13" via="b7" order="double" text="doubly bonded to Carbon 4"/>
+        </neighbours>
+      </annotation>
+      <annotation ref="a13" kind="atom" position="4" element="Carbon" text="Carbon 4 bonded to 1 hydrogen">
+        <components passive="b7,b25"/>
+        <neighbours>
+          <neighbour location="internal" ref="a7" via="b7" order="double" text="doubly bonded to Carbon 3"/>
+          <neighbour location="internal" ref="a27" via="b25" order="single" text="doubly bonded to Carbon 5"/>
+        </neighbours>
+      </annotation>
+      <annotation ref="a27" kind="atom" position="5" element="Carbon" text="Carbon 5 bonded to 1 hydrogen">
+        <components passive="b24,b25"/>
+        <neighbours>
+          <neighbour location="internal" ref="a6" via="b24" order="double" text="doubly bonded to Carbon 6"/>
+          <neighbour location="internal" ref="a13" via="b25" order="single" text="doubly bonded to Carbon 4"/>
+        </neighbours>
+      </annotation>
+      <annotation ref="a6" kind="atom" position="6" element="Carbon" text="Carbon 6 bonded to 1 hydrogen">
+        <components passive="b14,b24"/>
+        <neighbours>
+          <neighbour location="internal" ref="a17-as3" via="b14" order="single" text="doubly bonded to Carbon 1"/>
+          <neighbour location="internal" ref="a27" via="b24" order="double" text="doubly bonded to Carbon 5"/>
+        </neighbours>
+      </annotation>
+    </annotation>
+  </annotation>
+  <annotation ref="as7" kind="ring" position="2" title="Isolated ring" text="Ring with 6 elements. Nitrogen at position 1. Substitutions at positions 1 and 4.">
+    <components active="a11-as7,a19,a24,a25,a28,a33" passive="b20,b21,b26,b27,b36,b38"/>
+    <neighbours>
+      <neighbour relation="shared-atom" ref="as3" via="a11-as7" text="Spiro atom Carbon 4 to Subring with 5 elements."/>
+      <neighbour relation="bond" ref="as9" via="b37" order="single" text="single bonded to Aliphatic chain of length 4."/>
+      <neighbour relation="bond" ref="as2" via="b15" order="single" text="single bonded to Fused ring system with 2 subrings."/>
+      <neighbour relation="shared-atom" ref="as1" via="a11-as7" text="Spiro atom Carbon 4 to Fused ring system with 2 subrings."/>
+    </neighbours>
+    <annotation ref="a33" kind="atom" position="1" element="Nitrogen" text="Nitrogen 1">
+      <components passive="b36,b38"/>
+      <neighbours>
+        <neighbour location="internal" ref="a19" via="b36" order="single" text="single bonded to Carbon 2"/>
+        <neighbour location="external" ref="a30" via="b37" order="single" text="single bonded to Aliphatic chain of length 4."/>
+        <neighbour location="internal" ref="a24" via="b38" order="single" text="single bonded to Carbon 6"/>
+      </neighbours>
+    </annotation>
+    <annotation ref="a19" kind="atom" position="2" element="Carbon" text="Carbon 2 bonded to 2 hydrogens">
+      <components passive="b27,b36"/>
+      <neighbours>
+        <neighbour location="internal" ref="a28" via="b27" order="single" text="single bonded to Carbon 3"/>
+        <neighbour location="internal" ref="a33" via="b36" order="single" text="single bonded to Nitrogen 1"/>
+      </neighbours>
+    </annotation>
+    <annotation ref="a28" kind="atom" position="3" element="Carbon" text="Carbon 3 bonded to 2 hydrogens">
+      <components passive="b26,b27"/>
+      <neighbours>
+        <neighbour location="internal" ref="a11-as7" via="b26" order="single" text="single bonded to Carbon 4"/>
+        <neighbour location="internal" ref="a19" via="b27" order="single" text="single bonded to Carbon 2"/>
+      </neighbours>
+    </annotation>
+    <annotation ref="a11-as7" subject="a11" kind="atom" position="4" element="Carbon" text="Carbon 4">
+      <components passive="b20,b26"/>
+      <neighbours>
+        <neighbour location="external" ref="a17-as3" via="b15" order="single" text="single bonded to Fused ring system with 2 subrings."/>
+        <neighbour location="internal" ref="a25" via="b20" order="single" text="single bonded to Carbon 5"/>
+        <neighbour location="internal" ref="a28" via="b26" order="single" text="single bonded to Carbon 3"/>
+        <neighbour location="external" ref="a32" via="b35" order="single" text="single bonded to Fused ring system with 2 subrings."/>
+      </neighbours>
+    </annotation>
+    <annotation ref="a25" kind="atom" position="5" element="Carbon" text="Carbon 5 bonded to 2 hydrogens">
+      <components passive="b20,b21"/>
+      <neighbours>
+        <neighbour location="internal" ref="a11-as7" via="b20" order="single" text="single bonded to Carbon 4"/>
+        <neighbour location="internal" ref="a24" via="b21" order="single" text="single bonded to Carbon 6"/>
+      </neighbours>
+    </annotation>
+    <annotation ref="a24" kind="atom" position="6" element="Carbon" text="Carbon 6 bonded to 2 hydrogens">
+      <components passive="b21,b38"/>
+      <neighbours>
+        <neighbour location="internal" ref="a25" via="b21" order="single" text="single bonded to Carbon 5"/>
+        <neighbour location="internal" ref="a33" via="b38" order="single" text="single bonded to Nitrogen 1"/>
+      </neighbours>
+    </annotation>
+  </annotation>
+  <annotation ref="as9" kind="chain" position="3" text="Aliphatic chain of length 4. Substitutions at positions 1 and 4.">
+    <components active="a20,a21,a29,a30" passive="b28,b29,b30"/>
+    <neighbours>
+      <neighbour relation="bond" ref="as4" via="b17" order="single" text="single bonded to Fused ring system with 2 subrings."/>
+      <neighbour relation="bond" ref="as7" via="b37" order="single" text="single bonded to Ring with 6 elements."/>
+    </neighbours>
+    <annotation ref="a20" kind="atom" position="1" element="Carbon" text="Carbon 1 bonded to 2 hydrogens">
+      <components passive="b29"/>
+      <neighbours>
+        <neighbour location="external" ref="a8" via="b17" order="single" text="single bonded to Fused ring system with 2 subrings."/>
+        <neighbour location="internal" ref="a29" via="b29" order="single" text="single bonded to Carbon 2"/>
+      </neighbours>
+    </annotation>
+    <annotation ref="a29" kind="atom" position="2" element="Carbon" text="Carbon 2 bonded to 2 hydrogens">
+      <components passive="b28,b29"/>
+      <neighbours>
+        <neighbour location="internal" ref="a21" via="b28" order="single" text="single bonded to Carbon 3"/>
+        <neighbour location="internal" ref="a20" via="b29" order="single" text="single bonded to Carbon 1"/>
+      </neighbours>
+    </annotation>
+    <annotation ref="a21" kind="atom" position="3" element="Carbon" text="Carbon 3 bonded to 2 hydrogens">
+      <components passive="b28,b30"/>
+      <neighbours>
+        <neighbour location="internal" ref="a29" via="b28" order="single" text="single bonded to Carbon 2"/>
+        <neighbour location="internal" ref="a30" via="b30" order="single" text="single bonded to Carbon 4"/>
+      </neighbours>
+    </annotation>
+    <annotation ref="a30" kind="atom" position="4" element="Carbon" text="Carbon 4 bonded to 2 hydrogens">
+      <components passive="b30"/>
+      <neighbours>
+        <neighbour location="internal" ref="a21" via="b30" order="single" text="single bonded to Carbon 3"/>
+        <neighbour location="external" ref="a33" via="b37" order="single" text="single bonded to Ring with 6 elements."/>
+      </neighbours>
+    </annotation>
+  </annotation>
+  <annotation ref="as4" kind="ring" position="4" title="Fused ring" text="Fused ring system with 2 subrings. Substitutions at positions 1 and 4.">
+    <components active="a2-as6,a8,a9,a10,a12-as6,a18,a22,a26,a31" passive="b3,b4,b5,b6,b16,b18,b22,b23,b31,b32"/>
+    <neighbours>
+      <neighbour relation="bond" ref="as9" via="b17" order="single" text="single bonded to Aliphatic chain of length 4."/>
+      <neighbour relation="bond" ref="as8" via="b33" order="single" text="single bonded to Ring with 6 elements."/>
+    </neighbours>
+    <annotation ref="as5" kind="ring" position="1" title="Subring" text="Subring with 5 elements. Nitrogen at position 1. Doubly bonded between positions 4 and 5. Substitutions at positions 1, 2, 3 and 4.">
+      <components active="a2-as6,a8,a12-as6,a18,a31" passive="b4,b5,b16,b31,b32"/>
+      <neighbours>
+        <neighbour relation="bond" ref="as8" via="b33" order="single" text="single bonded to Ring with 6 elements."/>
+        <neighbour relation="shared-atom" ref="as6" via="a2-as6" text="Fused via bridge atom Carbon 2, bridge atom Carbon 1 and shared double bond."/>
+        <neighbour relation="bond" ref="as9" via="b17" order="single" text="single bonded to Aliphatic chain of length 4."/>
+      </neighbours>
+      <annotation ref="a31" kind="atom" position="1" element="Nitrogen" text="Nitrogen 1">
+        <components passive="b31,b32"/>
+        <neighbours>
+          <neighbour location="internal" ref="a18" via="b31" order="single" text="doubly bonded to Carbon 5"/>
+          <neighbour location="internal" ref="a2-as6" via="b32" order="single" text="doubly bonded to Carbon 2"/>
+          <neighbour location="external" ref="a5" via="b33" order="single" text="single bonded to Ring with 6 elements."/>
+        </neighbours>
+      </annotation>
+      <annotation ref="a2" subject="a2" kind="atom" position="2" element="Carbon" text="Carbon 2">
+        <components passive="b5,b32"/>
+        <neighbours>
+          <neighbour location="internal" ref="a12-as6" via="b5" order="single" text="doubly bonded to Carbon 3"/>
+          <neighbour location="external" ref="a26" via="b22" order="double" text="doubly bonded to Fused ring system with 2 subrings."/>
+          <neighbour location="internal" ref="a31" via="b32" order="single" text="doubly bonded to Nitrogen 1"/>
+        </neighbours>
+      </annotation>
+      <annotation ref="a12" subject="a12" kind="atom" position="3" element="Carbon" text="Carbon 3">
+        <components passive="b4,b5"/>
+        <neighbours>
+          <neighbour location="internal" ref="a8" via="b4" order="single" text="doubly bonded to Carbon 4"/>
+          <neighbour location="internal" ref="a2-as6" via="b5" order="single" text="doubly bonded to Carbon 2"/>
+          <neighbour location="external" ref="a10" via="b6" order="double" text="doubly bonded to Fused ring system with 2 subrings."/>
+        </neighbours>
+      </annotation>
+      <annotation ref="a8" kind="atom" position="4" element="Carbon" text="Carbon 4">
+        <components passive="b4,b16"/>
+        <neighbours>
+          <neighbour location="internal" ref="a12-as6" via="b4" order="single" text="doubly bonded to Carbon 3"/>
+          <neighbour location="internal" ref="a18" via="b16" order="double" text="doubly bonded to Carbon 5"/>
+          <neighbour location="external" ref="a20" via="b17" order="single" text="single bonded to Aliphatic chain of length 4."/>
+        </neighbours>
+      </annotation>
+      <annotation ref="a18" kind="atom" position="5" element="Carbon" text="Carbon 5 bonded to 1 hydrogen">
+        <components passive="b16,b31"/>
+        <neighbours>
+          <neighbour location="internal" ref="a8" via="b16" order="double" text="doubly bonded to Carbon 4"/>
+          <neighbour location="internal" ref="a31" via="b31" order="single" text="doubly bonded to Nitrogen 1"/>
+        </neighbours>
+      </annotation>
+    </annotation>
+    <annotation ref="as6" kind="ring" position="2" title="Subring" text="Subring with 6 elements. Doubly bonded between positions 1 and 6, doubly bonded between positions 2 and 3 and doubly bonded between positions 4 and 5. Substitutions at positions 1 and 2.">
+      <components active="a2-as6,a9,a10,a12-as6,a22,a26" passive="b3,b5,b6,b18,b22,b23"/>
+      <neighbours>
+        <neighbour relation="shared-atom" ref="as5" via="a2-as6" text="Fused via bridge atom Carbon 2, bridge atom Carbon 3 and shared double bond."/>
+      </neighbours>
+      <annotation ref="a12-as6" subject="a12" kind="atom" position="1" element="Carbon" text="Carbon 1">
+        <components passive="b5,b6"/>
+        <neighbours>
+          <neighbour location="external" ref="a8" via="b4" order="single" text="doubly bonded to Fused ring system with 2 subrings."/>
+          <neighbour location="internal" ref="a2-as6" via="b5" order="single" text="doubly bonded to Carbon 2"/>
+          <neighbour location="internal" ref="a10" via="b6" order="double" text="doubly bonded to Carbon 6"/>
+        </neighbours>
+      </annotation>
+      <annotation ref="a2-as6" subject="a2" kind="atom" position="2" element="Carbon" text="Carbon 2">
+        <components passive="b5,b22"/>
+        <neighbours>
+          <neighbour location="internal" ref="a12-as6" via="b5" order="single" text="doubly bonded to Carbon 1"/>
+          <neighbour location="internal" ref="a26" via="b22" order="double" text="doubly bonded to Carbon 3"/>
+          <neighbour location="external" ref="a31" via="b32" order="single" text="doubly bonded to Fused ring system with 2 subrings."/>
+        </neighbours>
+      </annotation>
+      <annotation ref="a26" kind="atom" position="3" element="Carbon" text="Carbon 3 bonded to 1 hydrogen">
+        <components passive="b22,b23"/>
+        <neighbours>
+          <neighbour location="internal" ref="a2-as6" via="b22" order="double" text="doubly bonded to Carbon 2"/>
+          <neighbour location="internal" ref="a22" via="b23" order="single" text="doubly bonded to Carbon 4"/>
+        </neighbours>
+      </annotation>
+      <annotation ref="a22" kind="atom" position="4" element="Carbon" text="Carbon 4 bonded to 1 hydrogen">
+        <components passive="b18,b23"/>
+        <neighbours>
+          <neighbour location="internal" ref="a9" via="b18" order="double" text="doubly bonded to Carbon 5"/>
+          <neighbour location="internal" ref="a26" via="b23" order="single" text="doubly bonded to Carbon 3"/>
+        </neighbours>
+      </annotation>
+      <annotation ref="a9" kind="atom" position="5" element="Carbon" text="Carbon 5 bonded to 1 hydrogen">
+        <components passive="b3,b18"/>
+        <neighbours>
+          <neighbour location="internal" ref="a10" via="b3" order="single" text="doubly bonded to Carbon 6"/>
+          <neighbour location="internal" ref="a22" via="b18" order="double" text="doubly bonded to Carbon 4"/>
+        </neighbours>
+      </annotation>
+      <annotation ref="a10" kind="atom" position="6" element="Carbon" text="Carbon 6 bonded to 1 hydrogen">
+        <components passive="b3,b6"/>
+        <neighbours>
+          <neighbour location="internal" ref="a9" via="b3" order="single" text="doubly bonded to Carbon 5"/>
+          <neighbour location="internal" ref="a12-as6" via="b6" order="double" text="doubly bonded to Carbon 1"/>
+        </neighbours>
+      </annotation>
+    </annotation>
+  </annotation>
+  <annotation ref="as8" kind="ring" position="5" title="Isolated ring" text="Ring with 6 elements. Doubly bonded between positions 1 and 6, doubly bonded between positions 2 and 3 and doubly bonded between positions 4 and 5. Substitutions at positions 1 and 4.">
+    <components active="a3,a4,a5,a14-as10,a15,a16" passive="b1,b8,b9,b10,b11,b12"/>
+    <neighbours>
+      <neighbour relation="bond" ref="as4" via="b33" order="single" text="single bonded to Fused ring system with 2 subrings."/>
+      <neighbour relation="bond" ref="as5" via="b33" order="single" text="single bonded to Fused ring system with 2 subrings."/>
+      <neighbour relation="shared-atom" ref="as10" via="a14-as10" text="Shared atom Carbon 4 with Functional group C F."/>
+    </neighbours>
+    <annotation ref="a5" kind="atom" position="1" element="Carbon" text="Carbon 1">
+      <components passive="b1,b11"/>
+      <neighbours>
+        <neighbour location="internal" ref="a4" via="b1" order="single" text="doubly bonded to Carbon 2"/>
+        <neighbour location="internal" ref="a16" via="b11" order="double" text="doubly bonded to Carbon 6"/>
+        <neighbour location="external" ref="a31" via="b33" order="single" text="single bonded to Fused ring system with 2 subrings."/>
+      </neighbours>
+    </annotation>
+    <annotation ref="a4" kind="atom" position="2" element="Carbon" text="Carbon 2 bonded to 1 hydrogen">
+      <components passive="b1,b10"/>
+      <neighbours>
+        <neighbour location="internal" ref="a5" via="b1" order="single" text="doubly bonded to Carbon 1"/>
+        <neighbour location="internal" ref="a15" via="b10" order="double" text="doubly bonded to Carbon 3"/>
+      </neighbours>
+    </annotation>
+    <annotation ref="a15" kind="atom" position="3" element="Carbon" text="Carbon 3 bonded to 1 hydrogen">
+      <components passive="b9,b10"/>
+      <neighbours>
+        <neighbour location="internal" ref="a14-as10" via="b9" order="single" text="doubly bonded to Carbon 4"/>
+        <neighbour location="internal" ref="a4" via="b10" order="double" text="doubly bonded to Carbon 2"/>
+      </neighbours>
+    </annotation>
+    <annotation ref="a14" subject="a14" kind="atom" position="4" element="Carbon" text="Carbon 4">
+      <components passive="b8,b9"/>
+      <neighbours>
+        <neighbour location="internal" ref="a3" via="b8" order="double" text="doubly bonded to Carbon 5"/>
+        <neighbour location="internal" ref="a15" via="b9" order="single" text="doubly bonded to Carbon 3"/>
+        <neighbour location="external" ref="a34" via="b39" order="single" text="single bonded to Functional group C F."/>
+      </neighbours>
+    </annotation>
+    <annotation ref="a3" kind="atom" position="5" element="Carbon" text="Carbon 5 bonded to 1 hydrogen">
+      <components passive="b8,b12"/>
+      <neighbours>
+        <neighbour location="internal" ref="a14-as10" via="b8" order="double" text="doubly bonded to Carbon 4"/>
+        <neighbour location="internal" ref="a16" via="b12" order="single" text="doubly bonded to Carbon 6"/>
+      </neighbours>
+    </annotation>
+    <annotation ref="a16" kind="atom" position="6" element="Carbon" text="Carbon 6 bonded to 1 hydrogen">
+      <components passive="b11,b12"/>
+      <neighbours>
+        <neighbour location="internal" ref="a5" via="b11" order="double" text="doubly bonded to Carbon 1"/>
+        <neighbour location="internal" ref="a3" via="b12" order="single" text="doubly bonded to Carbon 5"/>
+      </neighbours>
+    </annotation>
+  </annotation>
+  <annotation ref="as10" kind="functional-group" position="6" title="Functional group" text="Functional group C F.">
+    <components active="a14-as10,a34" passive="b39"/>
+    <neighbours>
+      <neighbour relation="shared-atom" ref="as8" via="a14-as10" text="Shared atom Carbon 1 with Ring with 6 elements."/>
+    </neighbours>
+    <annotation ref="a14-as10" subject="a14" kind="atom" position="1" element="Carbon" text="Carbon 1">
+      <components passive="b39"/>
+      <neighbours>
+        <neighbour location="external" ref="a3" via="b8" order="double" text="doubly bonded to Ring with 6 elements."/>
+        <neighbour location="external" ref="a15" via="b9" order="single" text="doubly bonded to Ring with 6 elements."/>
+        <neighbour location="internal" ref="a34" via="b39" order="single" text="single bonded to Fluorine 2"/>
+      </neighbours>
+    </annotation>
+    <annotation ref="a34" kind="atom" position="2" element="Fluorine" text="Fluorine 2">
+      <components passive="b39"/>
+      <neighbours>
+        <neighbour location="internal" ref="a14-as10" via="b39" order="single" text="single bonded to Carbon 1"/>
+      </neighbours>
+    </annotation>
+  </annotation>
+</annotation>
+</annotations>

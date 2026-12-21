@@ -1,0 +1,116 @@
+<?xml version="1.0"?>
+<cml xmlns="http://www.xml-cml.org/schema">
+ <moleculeList>
+  <molecule id="m0">
+   <atomArray>
+    <atom id="a1" elementType="O" hydrogenCount="1" x2="-2.598800" y2="0.910400"/>
+    <atom id="a2" elementType="C" hydrogenCount="0" x2="-1.784800" y2="-0.349500"/>
+    <atom id="a3" elementType="O" hydrogenCount="0" x2="-2.468800" y2="-1.684400"/>
+    <atom id="a4" elementType="C" hydrogenCount="0" x2="-0.286600" y2="-0.274500"/>
+    <atom id="a5" elementType="C" hydrogenCount="1" x2="0.527400" y2="-1.534400"/>
+    <atom id="a6" elementType="C" hydrogenCount="1" x2="2.025500" y2="-1.459400"/>
+    <atom id="a7" elementType="C" hydrogenCount="1" x2="2.709600" y2="-0.124400"/>
+    <atom id="a8" elementType="C" hydrogenCount="1" x2="1.895600" y2="1.135500"/>
+    <atom id="a9" elementType="C" hydrogenCount="0" x2="0.397500" y2="1.060400"/>
+    <atom id="a10" elementType="O" hydrogenCount="1" x2="-0.416600" y2="2.320300"/>
+   </atomArray>
+   <bondArray>
+    <bond atomRefs2="a1 a2" order="1"/>
+    <bond atomRefs2="a2 a3" order="2"/>
+    <bond atomRefs2="a2 a4" order="1"/>
+    <bond atomRefs2="a4 a5" order="1"/>
+    <bond atomRefs2="a5 a6" order="2"/>
+    <bond atomRefs2="a6 a7" order="1"/>
+    <bond atomRefs2="a7 a8" order="2"/>
+    <bond atomRefs2="a8 a9" order="1"/>
+    <bond atomRefs2="a9 a10" order="1"/>
+    <bond atomRefs2="a9 a4" order="2"/>
+   </bondArray>
+  </molecule>
+  <molecule id="m1">
+   <atomArray>
+    <atom id="a1" elementType="C" hydrogenCount="3" x2="-2.598100" y2="0.857100"/>
+    <atom id="a2" elementType="C" hydrogenCount="0" x2="-1.299000" y2="0.107100"/>
+    <atom id="a3" elementType="O" hydrogenCount="0" x2="-1.299000" y2="-1.392900"/>
+    <atom id="a4" elementType="O" hydrogenCount="0" x2="0.000000" y2="0.857100"/>
+    <atom id="a5" elementType="C" hydrogenCount="0" x2="1.299000" y2="0.107100"/>
+    <atom id="a6" elementType="C" hydrogenCount="3" x2="2.598100" y2="0.857100"/>
+    <atom id="a7" elementType="O" hydrogenCount="0" x2="1.299000" y2="-1.392900"/>
+   </atomArray>
+   <bondArray>
+    <bond atomRefs2="a1 a2" order="1"/>
+    <bond atomRefs2="a2 a3" order="2"/>
+    <bond atomRefs2="a2 a4" order="1"/>
+    <bond atomRefs2="a4 a5" order="1"/>
+    <bond atomRefs2="a5 a6" order="1"/>
+    <bond atomRefs2="a5 a7" order="2"/>
+   </bondArray>
+  </molecule>
+  <molecule id="m2">
+   <atomArray>
+    <atom id="a1" elementType="C" hydrogenCount="3" x2="3.812300" y2="-1.286800"/>
+    <atom id="a2" elementType="C" hydrogenCount="0" x2="2.698700" y2="-0.281800"/>
+    <atom id="a3" elementType="O" hydrogenCount="0" x2="3.012200" y2="1.185000"/>
+    <atom id="a4" elementType="O" hydrogenCount="0" x2="1.271600" y2="-0.743800"/>
+    <atom id="a5" elementType="C" hydrogenCount="0" x2="0.158000" y2="0.261200"/>
+    <atom id="a6" elementType="C" hydrogenCount="1" x2="0.471500" y2="1.728100"/>
+    <atom id="a7" elementType="C" hydrogenCount="1" x2="-0.642000" y2="2.733000"/>
+    <atom id="a8" elementType="C" hydrogenCount="1" x2="-2.069100" y2="2.271100"/>
+    <atom id="a9" elementType="C" hydrogenCount="1" x2="-2.382700" y2="0.804300"/>
+    <atom id="a10" elementType="C" hydrogenCount="0" x2="-1.269100" y2="-0.200700"/>
+    <atom id="a11" elementType="C" hydrogenCount="0" x2="-1.582600" y2="-1.667600"/>
+    <atom id="a12" elementType="O" hydrogenCount="0" x2="-0.469000" y2="-2.672500"/>
+    <atom id="a13" elementType="O" hydrogenCount="1" x2="-3.009700" y2="-2.129500"/>
+   </atomArray>
+   <bondArray>
+    <bond atomRefs2="a1 a2" order="1"/>
+    <bond atomRefs2="a2 a3" order="2"/>
+    <bond atomRefs2="a2 a4" order="1"/>
+    <bond atomRefs2="a4 a5" order="1"/>
+    <bond atomRefs2="a5 a6" order="2"/>
+    <bond atomRefs2="a6 a7" order="1"/>
+    <bond atomRefs2="a7 a8" order="2"/>
+    <bond atomRefs2="a8 a9" order="1"/>
+    <bond atomRefs2="a9 a10" order="2"/>
+    <bond atomRefs2="a10 a11" order="1"/>
+    <bond atomRefs2="a11 a12" order="2"/>
+    <bond atomRefs2="a11 a13" order="1"/>
+    <bond atomRefs2="a10 a5" order="1"/>
+   </bondArray>
+  </molecule>
+  <molecule id="m3">
+   <atomArray>
+    <atom id="a1" elementType="C" hydrogenCount="3" x2="-1.299000" y2="-0.750000"/>
+    <atom id="a2" elementType="C" hydrogenCount="0" x2="0.000000" y2="0.000000"/>
+    <atom id="a3" elementType="O" hydrogenCount="0" x2="0.000000" y2="1.500000"/>
+    <atom id="a4" elementType="O" hydrogenCount="1" x2="1.299000" y2="-0.750000"/>
+   </atomArray>
+   <bondArray>
+    <bond atomRefs2="a1 a2" order="1"/>
+    <bond atomRefs2="a2 a3" order="2"/>
+    <bond atomRefs2="a2 a4" order="1"/>
+   </bondArray>
+  </molecule>
+ </moleculeList>
+<reactionList>
+  <reaction>
+   <reactantList>
+    <reactant>
+     <molecule ref="m0"/>
+    </reactant>
+    <reactant>
+     <molecule ref="m1"/>
+    </reactant>
+   </reactantList>
+   <productList>
+    <product>
+     <molecule ref="m2"/>
+    </product>
+    <product>
+     <molecule ref="m3"/>
+    </product>
+   </productList>
+  </reaction>
+ </reactionList>
+ </cml>
+
