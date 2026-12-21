@@ -56,13 +56,20 @@ def annotate(element, diagram, parent = None):
         log.info(f"An annotation has an empty attribute ref")
     element.attrib.pop('annotate', None)
 
-    # let's check to see if this is a reference to an annotation branch
-    id = element.get('id')
-    id = diagram.prepend_id_prefix(id)
-    annotation = diagram.get_annotation_branch(id)
-    if annotation is not None:
-        annotate(annotation, diagram, parent)
-        return
+    # let's check to see if this is a reference to an annotation branch --
+    # but only when the authored element is genuinely bare (nothing left
+    # but the id= we just set, no children of its own). Otherwise a fully-
+    # authored tree that happens to share its ref= with a pushed branch's
+    # id (e.g. a chemistry annotation tree's root named after its own
+    # <molecule id="mol">) would be silently discarded in favor of the
+    # branch instead of being compiled itself.
+    if len(element.attrib) <= 1 and len(element) == 0:
+        id = element.get('id')
+        id = diagram.prepend_id_prefix(id)
+        annotation = diagram.get_annotation_branch(id)
+        if annotation is not None:
+            annotate(annotation, diagram, parent)
+            return
 
     # initialize this annotation
     annotation = ET.Element('annotation')
