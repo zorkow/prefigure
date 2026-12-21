@@ -113,6 +113,14 @@ def annotate(element, diagram, parent = None):
         if (key == 'text'):
             active = True
             annotation.set('speech2', value)
+        elif (key == 'text2'):
+            # A second, simpler narration alongside text='s detailed one --
+            # mirrors diagcess's own SIMPLE_SPEECH ("speech") vs.
+            # EXPERT_SPEECH ("speech2") toggle, which text= alone can only
+            # ever reach the expert side of. See DIAGCESS_TRANSLATION.md's
+            # Gap 10.
+            active = True
+            annotation.set('speech', value)
         else:
             annotation.set(key, value)
         
