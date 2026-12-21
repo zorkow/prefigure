@@ -5,6 +5,37 @@ import copy
 log = logging.getLogger('prefigure')
 language = 'en'
 
+# Non-`annotation` children an authored node can carry, copied onto the
+# compiled element verbatim (see annotate()'s descend-the-tree step)
+# instead of being recursed into as if they were themselves annotations.
+# A few of these tags carry attributes that are themselves ids of other
+# nodes (e.g. chemistry's <components active= passive=> and
+# <neighbours><neighbour ref= via=>) and need the same
+# diagram.prepend_id_prefix() treatment annotate() already gives a
+# top-level ref=, or they won't resolve once any diagram-level id
+# prefix/suffix is active. Keyed by tag name so a future module can add
+# its own passthrough tag here without touching annotate() itself.
+ID_LIST_ATTRS_BY_TAG = {
+    'components': ('active', 'passive'),
+}
+ID_ATTRS_BY_CHILD_TAG = {
+    'neighbour': ('ref', 'via'),
+}
+
+def _reprefix_id_list(diagram, value):
+    return ','.join(diagram.prepend_id_prefix(part) for part in value.split(','))
+
+def _copy_passthrough_child(subelement, diagram):
+    copied = copy.deepcopy(subelement)
+    for attr in ID_LIST_ATTRS_BY_TAG.get(copied.tag, ()):
+        if copied.get(attr) is not None:
+            copied.set(attr, _reprefix_id_list(diagram, copied.get(attr)))
+    for child in copied:
+        for attr in ID_ATTRS_BY_CHILD_TAG.get(child.tag, ()):
+            if child.get(attr) is not None:
+                child.set(attr, diagram.prepend_id_prefix(child.get(attr)))
+    return copied
+
 def annotations(element, diagram, parent, outline_group):
     # tactile diagrams have no annotations
     if (diagram.output_format() == 'tactile'
@@ -85,7 +116,12 @@ def annotate(element, diagram, parent = None):
         else:
             annotation.set(key, value)
         
-    if len(element) > 0:
+    # Only a nested <annotation> child makes this node "grouped" -- a
+    # passthrough child like <components>/<neighbours> doesn't add a real
+    # sub-annotation, so a leaf atom carrying one must still come out
+    # "active"/"passive" by its own text=, not "grouped".
+    nested_annotations = [child for child in element if child.tag == 'annotation']
+    if len(nested_annotations) > 0:
         el = ET.Element('grouped')
     else:
         if active:
@@ -133,9 +169,17 @@ def annotate(element, diagram, parent = None):
         component.text = annotation.get('id')
         components.append(component)
 
-    # descend the tree
+    # descend the tree: recurse into nested <annotation> children as
+    # before; any other child (e.g. chemistry's <components>/<neighbours>)
+    # is copied onto the compiled element unchanged instead, since it
+    # isn't itself an annotation to compile.
     for subelement in element:
-        annotate(subelement, diagram, parent=annotation)
+        if subelement.tag is ET.Comment:
+            continue
+        if subelement.tag == 'annotation':
+            annotate(subelement, diagram, parent=annotation)
+        else:
+            annotation.append(_copy_passthrough_child(subelement, diagram))
 
     # add parent element to this annotation
     if not toplevel:
