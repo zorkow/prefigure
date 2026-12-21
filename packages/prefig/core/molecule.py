@@ -261,6 +261,287 @@ def _heaviest_rings(bonds, rings):
     return heaviest
 
 # ------------------------------------------------------------------
+# Chemistry annotations: a <molecule>/<reaction> gets a default annotation
+# tree for free (see ANNOTATIONS.md), built from two sources --
+#
+# - CML's own <atomSet> element (a named, typed group of atom ids, e.g.
+#   <atomSet id="as1" title="Functional group" condensed="..." ...>a1 a2
+#   ...</atomSet>), the same real CML construct chemSpeech's analysis can
+#   write (see CHEMSPEECH_ATOMSETS.md) -- rings, functional groups,
+#   aliphatic chains, and (for a <reaction>'s merged container) whole
+#   reactant/product components;
+# - when no CML atomSet of kind "ring" is present at all, PreFigure's own
+#   ring detection (_find_rings, above) as a no-chemSpeech fallback.
+#
+# A <reaction>'s own reactant/product/reaction-level structure is *not*
+# read from atomSet at all (atomSet is flat -- it can't express "this set
+# contains that set") -- it falls out for free from the component layout
+# reaction() already has to compute (see _lay_out_components below).
+# ------------------------------------------------------------------
+
+_ATOMSET_KINDS = {
+    'molecule': 'molecule',
+    'reaction group': 'molecule',
+    'functional group': 'functional-group',
+    'isolated ring': 'ring',
+    'fused ring': 'ring',
+    'subring': 'ring',
+    'aliphatic chain': 'chain',
+}
+
+def _atomset_kind(title):
+    return _ATOMSET_KINDS.get((title or '').strip().lower(), 'group')
+
+def _parse_atom_sets(container, atom_ids):
+    sets = []
+    for set_el in _children(container, 'atomSet'):
+        sid = set_el.get('id')
+        if sid is None or not set_el.text:
+            continue
+        members = [a for a in set_el.text.split() if a in atom_ids]
+        if len(members) == 0:
+            continue
+        sets.append({
+            'id': sid,
+            'kind': _atomset_kind(set_el.get('title')),
+            'atoms': members,
+            'size': len(members),
+            'condensed': set_el.get('condensed'),
+            'formula': set_el.get('formula'),
+            'name': set_el.get('name'),
+        })
+    return sets
+
+def _ring_atom_sets(atoms, bonds):
+    sets = []
+    for i, ring in enumerate(_find_rings(atoms, bonds)):
+        ring_atoms = sorted({a for pair in ring['bonds'] for a in pair})
+        sets.append({
+            'id': f'ring{i + 1}', 'kind': 'ring', 'atoms': ring_atoms,
+            'size': ring['atom_count'],
+            'condensed': None, 'formula': None, 'name': None,
+        })
+    return sets
+
+# One component's (a lone <molecule>'s, or one <reaction> reactant/product's)
+# atom sets: whatever CML <atomSet>s it carries, plus PreFigure's own ring
+# detection as a fallback -- but only when chemSpeech hasn't already supplied
+# ring atomSets of its own, so rings never show up twice.
+def _component_atom_sets(container, atoms, bonds):
+    atom_ids = set(atoms.keys())
+    sets = _parse_atom_sets(container, atom_ids)
+    if not any(s['kind'] == 'ring' for s in sets):
+        sets.extend(_ring_atom_sets(atoms, bonds))
+    return sets
+
+_ELEMENT_NAMES = {
+    'H': 'Hydrogen', 'He': 'Helium', 'Li': 'Lithium', 'Be': 'Beryllium',
+    'B': 'Boron', 'C': 'Carbon', 'N': 'Nitrogen', 'O': 'Oxygen',
+    'F': 'Fluorine', 'Ne': 'Neon', 'Na': 'Sodium', 'Mg': 'Magnesium',
+    'Al': 'Aluminum', 'Si': 'Silicon', 'P': 'Phosphorus', 'S': 'Sulfur',
+    'Cl': 'Chlorine', 'Ar': 'Argon', 'K': 'Potassium', 'Ca': 'Calcium',
+    'Fe': 'Iron', 'Cu': 'Copper', 'Zn': 'Zinc', 'Br': 'Bromine',
+    'I': 'Iodine', 'Se': 'Selenium', 'As': 'Arsenic',
+}
+
+def _element_name(symbol):
+    return _ELEMENT_NAMES.get(symbol, symbol)
+
+def _atom_default_text(atom):
+    name = _element_name(atom['element'])
+    if atom['hcount'] > 0:
+        plural = '' if atom['hcount'] == 1 else 's'
+        return f"{name}, bonded to {atom['hcount']} hydrogen{plural}"
+    return name
+
+_BOND_ORDER_WORDS = {
+    1: 'a single bond', 2: 'a double bond', 3: 'a triple bond',
+    4: 'a quadruple bond',
+}
+
+def _bond_default_text(bond):
+    text = _BOND_ORDER_WORDS.get(bond['order'], 'a bond')
+    if bond['stereo'] == 'wedge':
+        text += ', drawn as a wedge'
+    elif bond['stereo'] == 'hash':
+        text += ', drawn hashed'
+    return text
+
+def _default_text_for_set(aset):
+    base = aset.get('name') or aset.get('condensed') or aset.get('formula')
+    kind = aset['kind']
+    if kind == 'ring':
+        label = f"a {aset.get('size', len(aset['atoms']))}-membered ring"
+        return f'{label}: {base}' if base else label
+    if kind == 'functional-group':
+        return base or 'a functional group'
+    if kind == 'chain':
+        return base or 'an aliphatic chain'
+    if kind == 'molecule':
+        return base or 'a molecule'
+    return base or 'a group of atoms'
+
+def _overall_default_text(annotation_kind, row_groups):
+    if annotation_kind != 'reaction':
+        return 'A molecule'
+    counts = {row_id: len(comp_ids) for row_id, comp_ids in (row_groups or [])}
+    return (f"A chemical reaction of {counts.get('reactants', 0)} reactant "
+            f"molecule(s) giving {counts.get('products', 0)} product molecule(s)")
+
+def _scoped_id(base_id, suffix):
+    return f'{base_id}-{suffix}' if base_id else suffix
+
+# Builds, for one component, both halves that share the same atom-set walk:
+# the <group id="..."> skeleton (nesting an atom set's bonds inside a group,
+# itself inside a per-component group when this component has an id) and
+# the matching default <annotation> subtree. Returns (bond_target: bond id
+# -> the Element its drawing should be appended to; comp_group_el: this
+# component's own wrapping group, or None for an unnamed lone component;
+# annotation_children: the <annotation> elements belonging directly under
+# this component's own annotation node; loose_groups: atom-set groups that
+# have no comp_group_el to nest under, to be surfaced at the top level).
+def _component_output(diagram, base_id, comp):
+    comp_id = comp['id']
+    comp_group_el = None
+    if comp_id is not None:
+        comp_group_el = ET.Element('group')
+        diagram.add_id(comp_group_el, _scoped_id(base_id, comp_id))
+
+    bond_target = {}
+    placed_atoms = set()
+    set_annotations = []
+    loose_groups = []
+    for aset in comp['atom_sets']:
+        member = set(aset['atoms'])
+        set_bonds = [b for b in comp['bonds']
+                     if b['a1'] in member and b['a2'] in member]
+        if not set_bonds:
+            continue
+        set_group = ET.Element('group')
+        full_set_id = _scoped_id(base_id, aset['id'])
+        diagram.add_id(set_group, full_set_id)
+        if comp_group_el is not None:
+            comp_group_el.append(set_group)
+        else:
+            loose_groups.append(set_group)
+        for b in set_bonds:
+            bond_target[b['id']] = set_group
+
+        set_annotation = ET.Element('annotation')
+        set_annotation.set('ref', full_set_id)
+        set_annotation.set('kind', aset['kind'])
+        set_annotation.set('text', _default_text_for_set(aset))
+        for aid in aset['atoms']:
+            atom = comp['atoms'].get(aid)
+            if atom is None:
+                continue
+            a_el = ET.SubElement(set_annotation, 'annotation')
+            a_el.set('ref', aid)
+            a_el.set('kind', 'atom')
+            a_el.set('text', _atom_default_text(atom))
+            placed_atoms.add(aid)
+        set_annotations.append(set_annotation)
+
+    for b in comp['bonds']:
+        if b['id'] not in bond_target:
+            bond_target[b['id']] = comp_group_el
+
+    annotation_children = list(set_annotations)
+    for aid, atom in comp['atoms'].items():
+        if aid in placed_atoms:
+            continue
+        a_el = ET.Element('annotation')
+        a_el.set('ref', aid)
+        a_el.set('kind', 'atom')
+        a_el.set('text', _atom_default_text(atom))
+        annotation_children.append(a_el)
+    for bond in comp['bonds']:
+        b_el = ET.Element('annotation')
+        b_el.set('ref', bond['id'])
+        b_el.set('kind', 'bond')
+        b_el.set('text', _bond_default_text(bond))
+        annotation_children.append(b_el)
+
+    return bond_target, comp_group_el, annotation_children, loose_groups
+
+# Combines every component's output (one component for a lone <molecule>;
+# one per reactant/product for a <reaction>), wraps same-side reaction
+# components in a row-level group (row_groups, e.g.
+# [('reactants', ['r1','r2']), ('products', ['p1'])]) when given, and
+# registers the whole default annotation tree under base_id via
+# push_to_annotation_branch -- so a bare `<annotation ref="{base_id}"/>`,
+# with no further authoring at all, still gets this full tree spliced in
+# (see annotations.py's get_annotation_branch and ANNOTATIONS.md).
+def _build_rendering_and_annotations(diagram, base_id, annotation_kind,
+                                     components, row_groups):
+    bond_target = {}
+    comp_group_by_id = {}
+    comp_children_by_id = {}
+    loose_top_groups = []
+    for comp in components:
+        bt, comp_group_el, children, loose = _component_output(diagram, base_id, comp)
+        bond_target.update(bt)
+        loose_top_groups.extend(loose)
+        comp_children_by_id[comp['id']] = children
+        if comp['id'] is not None:
+            comp_group_by_id[comp['id']] = comp_group_el
+
+    top_level_svg = []
+    root_annotation = None
+    if base_id is not None:
+        root_annotation = ET.Element('annotation')
+        root_annotation.set('id', base_id)
+        root_annotation.set('ref', base_id)
+        root_annotation.set('kind', annotation_kind)
+        root_annotation.set('text', _overall_default_text(annotation_kind, row_groups))
+
+    if row_groups:
+        wrapped = set()
+        for row_id, comp_ids in row_groups:
+            members = [comp_group_by_id[cid] for cid in comp_ids
+                       if cid in comp_group_by_id]
+            if not members:
+                continue
+            row_group_el = ET.Element('group')
+            diagram.add_id(row_group_el, _scoped_id(base_id, row_id))
+            for m in members:
+                row_group_el.append(m)
+                wrapped.add(id(m))
+            top_level_svg.append(row_group_el)
+
+            if root_annotation is not None:
+                count = len(members)
+                noun = 'molecule' if count == 1 else 'molecules'
+                row_annotation = ET.SubElement(root_annotation, 'annotation')
+                row_annotation.set('ref', _scoped_id(base_id, row_id))
+                row_annotation.set('kind', 'group')
+                row_annotation.set(
+                    'text', f'{row_id.capitalize()}: {count} {noun}')
+                role = 'Reactant' if row_id == 'reactants' else 'Product'
+                for cid in comp_ids:
+                    if cid not in comp_group_by_id:
+                        continue
+                    comp_annotation = ET.SubElement(row_annotation, 'annotation')
+                    comp_annotation.set('ref', _scoped_id(base_id, cid))
+                    comp_annotation.set('kind', 'molecule')
+                    comp_annotation.set('text', f'{role} {cid[1:]}')
+                    for child in comp_children_by_id.get(cid, []):
+                        comp_annotation.append(child)
+        for cid, el in comp_group_by_id.items():
+            if id(el) not in wrapped:
+                top_level_svg.append(el)
+    else:
+        if root_annotation is not None:
+            for child in comp_children_by_id.get(None, []):
+                root_annotation.append(child)
+        top_level_svg.extend(loose_top_groups)
+
+    if root_annotation is not None:
+        diagram.push_to_annotation_branch(root_annotation)
+
+    return top_level_svg, bond_target
+
+# ------------------------------------------------------------------
 # Atom labelling, ported from BasicAtomGenerator#showCarbon and
 # GeometryUtil#getBestAlignmentForLabel(XY).
 # ------------------------------------------------------------------
@@ -495,7 +776,21 @@ def _common_attrs(element, diagram):
 # ordinary bonds are drawn, to add the reaction arrow/"+" signs.
 def _render_structure(atoms, bonds, element, diagram, parent, outline_group,
                       show_hydrogens, show_end_carbons, use_colors, thickness,
-                      font, margin_attr, markers=None):
+                      font, margin_attr, markers=None, components=None,
+                      row_groups=None, annotation_kind='molecule'):
+    # grabbed now: element.clear() below wipes every attribute, including
+    # the 'id' the generic @at handling already copied on, which is the
+    # only thing that makes this molecule/reaction annotatable at all.
+    # Prefixed immediately (matching repeat.py/riemann_sum.py's own
+    # push_to_annotation_branch usage) since push_to_annotation_branch's
+    # top-level dict key is never prefixed on diagram's side -- annotate()
+    # prefixes a user's ref= before looking a branch up, so the branch
+    # must already be registered under that same prefixed id, not the raw
+    # @at value. diagram.add_id() re-prefixing this value again below is
+    # harmless: prepend_id_prefix is a no-op on an already-prefixed id.
+    base_id = element.get('id')
+    if base_id is not None:
+        base_id = diagram.prepend_id_prefix(base_id)
     neighbors = {aid: [] for aid in atoms}
     bond_count = {aid: 0 for aid in atoms}
     for bond in bonds:
@@ -546,12 +841,24 @@ def _render_structure(atoms, bonds, element, diagram, parent, outline_group,
     element.set('bbox', f'({bbox[0]},{bbox[1]},{bbox[2]},{bbox[3]})')
 
     group_el = ET.SubElement(element, 'group')
+    if base_id is not None:
+        diagram.add_id(group_el, base_id)
     bond_group = ET.SubElement(group_el, 'group')
     atom_group = ET.SubElement(group_el, 'group')
 
+    if components is None:
+        components = [{'id': None, 'atoms': atoms, 'bonds': bonds, 'atom_sets': []}]
+    top_level_svg, bond_target = _build_rendering_and_annotations(
+        diagram, base_id, annotation_kind, components, row_groups)
+    for g in top_level_svg:
+        bond_group.append(g)
+
     for bond in bonds:
         key = frozenset((bond['a1'], bond['a2']))
-        _emit_bond(bond, bond_rings.get(key), atoms, bond_group, diagram, consts)
+        target = bond_target.get(bond['id'])
+        if target is None:
+            target = bond_group
+        _emit_bond(bond, bond_rings.get(key), atoms, target, diagram, consts)
 
     if markers is not None:
         markers(bond_group, diagram, consts)
@@ -585,8 +892,12 @@ def molecule(element, diagram, parent, outline_group):
         log.error('This <molecule> has no atoms to render')
         return
 
+    atom_sets = _component_atom_sets(container, atoms, bonds)
+    components = [{'id': None, 'atoms': atoms, 'bonds': bonds, 'atom_sets': atom_sets}]
+
     attrs = _common_attrs(element, diagram)
-    _render_structure(atoms, bonds, element, diagram, parent, outline_group, *attrs)
+    _render_structure(atoms, bonds, element, diagram, parent, outline_group, *attrs,
+                      components=components, annotation_kind='molecule')
 
 # ------------------------------------------------------------------
 # Reaction rendering, effectively uses the regular rendering plus an arrow and
@@ -635,7 +946,7 @@ def _component_bbox(atoms):
     ys = [atom['y'] for atom in atoms.values()]
     return min(xs), min(ys), max(xs), max(ys)
 
-def _translate_component(atoms, bonds, prefix, dx, dy):
+def _translate_component(atoms, bonds, atom_sets, prefix, dx, dy):
     id_map = {}
     new_atoms = {}
     for aid, atom in atoms.items():
@@ -653,7 +964,16 @@ def _translate_component(atoms, bonds, prefix, dx, dy):
         new_bond['a1'] = id_map[bond['a1']]
         new_bond['a2'] = id_map[bond['a2']]
         new_bonds.append(new_bond)
-    return new_atoms, new_bonds
+    new_atom_sets = []
+    for aset in atom_sets:
+        mapped = [id_map[a] for a in aset['atoms'] if a in id_map]
+        if len(mapped) == 0:
+            continue
+        new_set = dict(aset)
+        new_set['id'] = f"{prefix}-{aset['id']}"
+        new_set['atoms'] = mapped
+        new_atom_sets.append(new_set)
+    return new_atoms, new_bonds, new_atom_sets
 
 # Places a left-to-right row of same-side components (all reactants, or
 # all products), each kept at its own native y -- only x is shifted, so
@@ -666,13 +986,14 @@ def _lay_out_components(components, prefix, start_x, gap):
     placed = []
     plus_positions = []
     cursor = start_x
-    for i, (atoms, bonds) in enumerate(components):
+    for i, (atoms, bonds, atom_sets) in enumerate(components):
         x0, y0, x1, y1 = _component_bbox(atoms)
         dx = cursor - x0
         if i > 0:
             plus_positions.append(cursor - gap / 2)
-        ta, tb = _translate_component(atoms, bonds, f'{prefix}{i + 1}', dx, 0)
-        placed.append((ta, tb))
+        ta, tb, tsets = _translate_component(
+            atoms, bonds, atom_sets, f'{prefix}{i + 1}', dx, 0)
+        placed.append((ta, tb, tsets))
         cursor = x1 + dx + gap
     end_x = cursor - gap if components else start_x
     return placed, plus_positions, end_x
@@ -747,7 +1068,8 @@ def reaction(element, diagram, parent, outline_group):
             if len(comp_atoms) == 0:
                 log.error(f'A <reaction> {label} has no atoms to render')
                 return None
-            components.append((comp_atoms, comp_bonds))
+            comp_atom_sets = _component_atom_sets(container, comp_atoms, comp_bonds)
+            components.append((comp_atoms, comp_bonds, comp_atom_sets))
         return components
 
     reactant_components = parse_components(reactant_els, 'reactant')
@@ -758,9 +1080,9 @@ def reaction(element, diagram, parent, outline_group):
         return
 
     all_components = reactant_components + product_components
-    all_bonds = [bond for _, bonds in all_components for bond in bonds]
+    all_bonds = [bond for _, bonds, _ in all_components for bond in bonds]
     all_atoms = {}
-    for comp_atoms, _ in all_components:
+    for comp_atoms, _, _ in all_components:
         all_atoms.update(comp_atoms)
     if len(all_bonds) > 0:
         avg_length = sum(
@@ -789,9 +1111,26 @@ def reaction(element, diagram, parent, outline_group):
 
     atoms = {}
     bonds = []
-    for ta, tb in placed_reactants + placed_products:
+    render_components = []
+    reactant_ids = []
+    for i, (ta, tb, tsets) in enumerate(placed_reactants):
+        cid = f'r{i + 1}'
         atoms.update(ta)
         bonds.extend(tb)
+        render_components.append({'id': cid, 'atoms': ta, 'bonds': tb, 'atom_sets': tsets})
+        reactant_ids.append(cid)
+    product_ids = []
+    for i, (ta, tb, tsets) in enumerate(placed_products):
+        cid = f'p{i + 1}'
+        atoms.update(ta)
+        bonds.extend(tb)
+        render_components.append({'id': cid, 'atoms': ta, 'bonds': tb, 'atom_sets': tsets})
+        product_ids.append(cid)
+    row_groups = []
+    if reactant_ids:
+        row_groups.append(('reactants', reactant_ids))
+    if product_ids:
+        row_groups.append(('products', product_ids))
     if len(atoms) == 0:
         log.error('This <reaction> has no atoms to render')
         return
@@ -812,4 +1151,5 @@ def reaction(element, diagram, parent, outline_group):
 
     attrs = _common_attrs(element, diagram)
     _render_structure(atoms, bonds, element, diagram, parent, outline_group,
-                      *attrs, markers=markers)
+                      *attrs, markers=markers, components=render_components,
+                      row_groups=row_groups, annotation_kind='reaction')
