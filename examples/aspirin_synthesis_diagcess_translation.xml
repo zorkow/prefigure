@@ -42,14 +42,23 @@
   already-correct convention, and corrected here since the real writer
   never produces that.
 
-  Confirms, from this reaction's own real data, the same multi-bridging-
-  atom `<neighbour>` gap noted in the siramesine example (e.g. reactant 1's
-  ring-to-"Reactants" neighbour: "Fused via bridge atom Carbon -1, bridge
-  atom Carbon -1 bonded to 1 hydrogen, ..., shared double bond" collapses
-  five real bridge atoms plus a shared bond down to one `via=` id here) —
-  and the same known single/double bond speech-text mismatch, both
-  preserved verbatim rather than corrected, for the stated reasons in the
-  other two example files.
+  Confirms, from this reaction's own real data, both still-open issues
+  noted in the siramesine example: the same multi-bridging-atom
+  `<neighbour>` gap (e.g. reactant 1's ring-to-"Reactants" neighbour:
+  "Fused via bridge atom Carbon -1, bridge atom Carbon -1 bonded to 1
+  hydrogen, ..., shared double bond" collapses five real bridge atoms plus
+  a shared bond down to one `via=` id here), and the same "Carbon -1"
+  position-numbering bug for spiro/bridge neighbour text. Both preserved
+  verbatim rather than corrected, for the stated reasons in the siramesine
+  example.
+
+  Regenerated 2026-12-22 after fixing an unrelated, now-resolved upstream
+  chemSpeech narration bug (Speech.properties's English describe_bond
+  template was conflating aromaticity with double-bond order; see the
+  siramesine example's header for details). This file's speech/text
+  values reflect that fix directly; the genuinely non-aromatic double
+  bonds below (e.g. several C=O carbonyl groups) still correctly say
+  "double bonded"/"double bond".
 -->
 <annotations>
     <annotation ref="rxn" kind="reaction" position="0" text="Reaction of 2 reactant molecules giving 2 product molecules.">
@@ -58,55 +67,55 @@
             <components active="a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13,a14,a15,a16,a17" passive="b1,b2,b3,b4,b5,b6,b7,b8,b9,b10,b11,b12,b13,b14,b15,b16"/>
             <annotation ref="rxn-r1" kind="molecule" position="1" text="Reactant 1: O H C O C C H C H C H C H C O H.">
                 <components active="a1,a2,a3,a4,a5,a6,a7,a8,a9,a10" passive="b1,b2,b3,b4,b5,b6,b7,b8,b9,b10"/>
-                <annotation ref="rxn-r1-as1" kind="ring" position="1" title="Isolated ring" text="Ring with 6 elements. Doubly bonded between positions 1 and 2, doubly bonded between positions 3 and 4 and doubly bonded between positions 5 and 6. Substitutions at positions 1 and 2.">
+                <annotation ref="rxn-r1-as1" kind="ring" position="1" title="Isolated ring" text="Ring with 6 elements. Aromatically bonded between positions 1 and 2, aromatically bonded between positions 3 and 4 and aromatically bonded between positions 5 and 6. Substitutions at positions 1 and 2.">
                     <components active="a4,a5,a6,a7,a8,a9" passive="b4,b5,b6,b7,b8,b10"/>
                     <neighbours>
                         <neighbour relation="bond" ref="rxn-r1-as4" via="b3" order="single" text="single bonded to Functional group O H C O."/>
                         <neighbour relation="bond" ref="rxn-r1-as3" via="b9" order="single" text="single bonded to Functional group O H."/>
-                        <neighbour relation="shared-atom" ref="rxn-reactants" via="a4" text="Fused via bridge atom Carbon -1, bridge atom Carbon -1 bonded to 1 hydrogen, bridge atom Carbon -1 bonded to 1 hydrogen, bridge atom Carbon -1 bonded to 1 hydrogen, bridge atom Carbon -1 bonded to 1 hydrogen, bridge atom Carbon -1, shared double bond, shared double bond, shared double bond, shared double bond, shared double bond and shared double bond."/>
+                        <neighbour relation="shared-atom" ref="rxn-reactants" via="a4" text="Fused via bridge atom Carbon -1, bridge atom Carbon -1 bonded to 1 hydrogen, bridge atom Carbon -1 bonded to 1 hydrogen, bridge atom Carbon -1 bonded to 1 hydrogen, bridge atom Carbon -1 bonded to 1 hydrogen, bridge atom Carbon -1, shared aromatic bond, shared aromatic bond, shared aromatic bond, shared aromatic bond, shared aromatic bond and shared aromatic bond."/>
                     </neighbours>
                     <annotation ref="a9" kind="atom" position="1" element="Carbon" text="Carbon 1">
                         <components passive="b8,b10"/>
                         <neighbours>
-                            <neighbour location="internal" ref="a8" via="b8" order="single" text="doubly bonded to Carbon 6"/>
+                            <neighbour location="internal" ref="a8" via="b8" order="single" text="aromatically bonded to Carbon 6"/>
                             <neighbour location="external" ref="a10" via="b9" order="single" text="single bonded to Reactants: 2 molecules."/>
-                            <neighbour location="internal" ref="a4" via="b10" order="double" text="doubly bonded to Carbon 2"/>
+                            <neighbour location="internal" ref="a4" via="b10" order="double" text="aromatically bonded to Carbon 2"/>
                         </neighbours>
                     </annotation>
                     <annotation ref="a4" kind="atom" position="2" element="Carbon" text="Carbon 2">
                         <components passive="b4,b10"/>
                         <neighbours>
                             <neighbour location="external" ref="a2" via="b3" order="single" text="single bonded to Reactants: 2 molecules."/>
-                            <neighbour location="internal" ref="a5" via="b4" order="single" text="doubly bonded to Carbon 3"/>
-                            <neighbour location="internal" ref="a9" via="b10" order="double" text="doubly bonded to Carbon 1"/>
+                            <neighbour location="internal" ref="a5" via="b4" order="single" text="aromatically bonded to Carbon 3"/>
+                            <neighbour location="internal" ref="a9" via="b10" order="double" text="aromatically bonded to Carbon 1"/>
                         </neighbours>
                     </annotation>
                     <annotation ref="a5" kind="atom" position="3" element="Carbon" text="Carbon 3 bonded to 1 hydrogen">
                         <components passive="b4,b5"/>
                         <neighbours>
-                            <neighbour location="internal" ref="a4" via="b4" order="single" text="doubly bonded to Carbon 2"/>
-                            <neighbour location="internal" ref="a6" via="b5" order="double" text="doubly bonded to Carbon 4"/>
+                            <neighbour location="internal" ref="a4" via="b4" order="single" text="aromatically bonded to Carbon 2"/>
+                            <neighbour location="internal" ref="a6" via="b5" order="double" text="aromatically bonded to Carbon 4"/>
                         </neighbours>
                     </annotation>
                     <annotation ref="a6" kind="atom" position="4" element="Carbon" text="Carbon 4 bonded to 1 hydrogen">
                         <components passive="b5,b6"/>
                         <neighbours>
-                            <neighbour location="internal" ref="a5" via="b5" order="double" text="doubly bonded to Carbon 3"/>
-                            <neighbour location="internal" ref="a7" via="b6" order="single" text="doubly bonded to Carbon 5"/>
+                            <neighbour location="internal" ref="a5" via="b5" order="double" text="aromatically bonded to Carbon 3"/>
+                            <neighbour location="internal" ref="a7" via="b6" order="single" text="aromatically bonded to Carbon 5"/>
                         </neighbours>
                     </annotation>
                     <annotation ref="a7" kind="atom" position="5" element="Carbon" text="Carbon 5 bonded to 1 hydrogen">
                         <components passive="b6,b7"/>
                         <neighbours>
-                            <neighbour location="internal" ref="a6" via="b6" order="single" text="doubly bonded to Carbon 4"/>
-                            <neighbour location="internal" ref="a8" via="b7" order="double" text="doubly bonded to Carbon 6"/>
+                            <neighbour location="internal" ref="a6" via="b6" order="single" text="aromatically bonded to Carbon 4"/>
+                            <neighbour location="internal" ref="a8" via="b7" order="double" text="aromatically bonded to Carbon 6"/>
                         </neighbours>
                     </annotation>
                     <annotation ref="a8" kind="atom" position="6" element="Carbon" text="Carbon 6 bonded to 1 hydrogen">
                         <components passive="b7,b8"/>
                         <neighbours>
-                            <neighbour location="internal" ref="a7" via="b7" order="double" text="doubly bonded to Carbon 5"/>
-                            <neighbour location="internal" ref="a9" via="b8" order="single" text="doubly bonded to Carbon 1"/>
+                            <neighbour location="internal" ref="a7" via="b7" order="double" text="aromatically bonded to Carbon 5"/>
+                            <neighbour location="internal" ref="a9" via="b8" order="single" text="aromatically bonded to Carbon 1"/>
                         </neighbours>
                     </annotation>
                 </annotation>
@@ -126,8 +135,8 @@
                 <annotation ref="rxn-r1-as4" kind="functional-group" position="3" title="Functional group" text="Functional group O H C O.">
                     <components active="a1,a2,a3" passive="b1,b2"/>
                     <neighbours>
-                        <neighbour relation="shared-atom" ref="rxn-r1" via="a1" text="Fused via bridge atom Oxygen -1 bonded to 1 hydrogen, bridge atom Carbon -1, bridge atom Oxygen -1, shared single bond and shared double bond."/>
                         <neighbour relation="bond" ref="rxn-r1-as1" via="b3" order="single" text="single bonded to Ring with 6 elements."/>
+                        <neighbour relation="shared-atom" ref="rxn-r1" via="a1" text="Fused via bridge atom Oxygen -1 bonded to 1 hydrogen, bridge atom Carbon -1, bridge atom Oxygen -1, shared single bond and shared double bond."/>
                         <neighbour relation="shared-atom" ref="rxn-reactants" via="a1" text="Fused via bridge atom Oxygen -1 bonded to 1 hydrogen, bridge atom Carbon -1, bridge atom Oxygen -1, shared single bond and shared double bond."/>
                     </neighbours>
                     <annotation ref="a1" kind="atom" position="1" element="Oxygen" text="Oxygen 1 bonded to 1 hydrogen">
@@ -201,8 +210,8 @@
                     <components active="a15,a16,a17" passive="b15,b16"/>
                     <neighbours>
                         <neighbour relation="shared-atom" ref="rxn-r2" via="a15" text="Fused via bridge atom Carbon -1, bridge atom Carbon -1 bonded to 3 hydrogens, bridge atom Oxygen -1, shared single bond and shared double bond."/>
-                        <neighbour relation="shared-atom" ref="rxn-r2-as8" via="a15" text="Shared atom Carbon 1 with Functional group C H3 C O C O."/>
                         <neighbour relation="shared-atom" ref="rxn-reactants" via="a15" text="Fused via bridge atom Carbon -1, bridge atom Carbon -1 bonded to 3 hydrogens, bridge atom Oxygen -1, shared single bond and shared double bond."/>
+                        <neighbour relation="shared-atom" ref="rxn-r2-as8" via="a15" text="Shared atom Carbon 1 with Functional group C H3 C O C O."/>
                     </neighbours>
                     <annotation ref="a15" subject="a15" kind="atom" position="1" element="Carbon" text="Carbon 1">
                         <components passive="b15,b16"/>
@@ -231,63 +240,63 @@
             <components active="a18,a19,a20,a21,a22,a23,a24,a25,a26,a27,a28,a29,a30,a31,a32,a33,a34" passive="b17,b18,b19,b20,b21,b22,b23,b24,b25,b26,b27,b28,b29,b30,b31,b32"/>
             <annotation ref="rxn-p1" kind="molecule" position="1" text="Product 1: C H3 C O O C C H C H C H C H C C O O H.">
                 <components active="a18,a19,a20,a21,a22,a23,a24,a25,a26,a27,a28,a29,a30" passive="b17,b18,b19,b20,b21,b22,b23,b24,b25,b26,b27,b28,b29"/>
-                <annotation ref="rxn-p1-as2" kind="ring" position="1" title="Isolated ring" text="Ring with 6 elements. Doubly bonded between positions 1 and 6, doubly bonded between positions 2 and 3 and doubly bonded between positions 4 and 5. Substitutions at positions 1 and 2.">
+                <annotation ref="rxn-p1-as2" kind="ring" position="1" title="Isolated ring" text="Ring with 6 elements. Aromatically bonded between positions 1 and 6, aromatically bonded between positions 2 and 3 and aromatically bonded between positions 4 and 5. Substitutions at positions 1 and 2.">
                     <components active="a22,a23,a24,a25,a26,a27" passive="b21,b22,b23,b24,b25,b29"/>
                     <neighbours>
                         <neighbour relation="shared-atom" ref="rxn-p1-as9" via="a22" text="Shared atom Carbon 2 with Functional group C H3 C O C O."/>
-                        <neighbour relation="shared-atom" ref="rxn-products" via="a22" text="Fused via bridge atom Carbon -1, bridge atom Carbon -1 bonded to 1 hydrogen, bridge atom Carbon -1 bonded to 1 hydrogen, bridge atom Carbon -1 bonded to 1 hydrogen, bridge atom Carbon -1 bonded to 1 hydrogen, bridge atom Carbon -1, shared double bond, shared double bond, shared double bond, shared double bond, shared double bond and shared double bond."/>
+                        <neighbour relation="shared-atom" ref="rxn-products" via="a22" text="Fused via bridge atom Carbon -1, bridge atom Carbon -1 bonded to 1 hydrogen, bridge atom Carbon -1 bonded to 1 hydrogen, bridge atom Carbon -1 bonded to 1 hydrogen, bridge atom Carbon -1 bonded to 1 hydrogen, bridge atom Carbon -1, shared aromatic bond, shared aromatic bond, shared aromatic bond, shared aromatic bond, shared aromatic bond and shared aromatic bond."/>
                         <neighbour relation="bond" ref="rxn-p1-as5" via="b26" order="single" text="single bonded to Functional group C O H O."/>
                     </neighbours>
                     <annotation ref="a27" kind="atom" position="1" element="Carbon" text="Carbon 1">
                         <components passive="b25,b29"/>
                         <neighbours>
-                            <neighbour location="internal" ref="a26" via="b25" order="double" text="doubly bonded to Carbon 6"/>
+                            <neighbour location="internal" ref="a26" via="b25" order="double" text="aromatically bonded to Carbon 6"/>
                             <neighbour location="external" ref="a28" via="b26" order="single" text="single bonded to Products: 2 molecules."/>
-                            <neighbour location="internal" ref="a22" via="b29" order="single" text="doubly bonded to Carbon 2"/>
+                            <neighbour location="internal" ref="a22" via="b29" order="single" text="aromatically bonded to Carbon 2"/>
                         </neighbours>
                     </annotation>
                     <annotation ref="a22" subject="a22" kind="atom" position="2" element="Carbon" text="Carbon 2">
                         <components passive="b21,b29"/>
                         <neighbours>
                             <neighbour location="external" ref="a21" via="b20" order="single" text="single bonded to Products: 2 molecules."/>
-                            <neighbour location="internal" ref="a23" via="b21" order="double" text="doubly bonded to Carbon 3"/>
-                            <neighbour location="internal" ref="a27" via="b29" order="single" text="doubly bonded to Carbon 1"/>
+                            <neighbour location="internal" ref="a23" via="b21" order="double" text="aromatically bonded to Carbon 3"/>
+                            <neighbour location="internal" ref="a27" via="b29" order="single" text="aromatically bonded to Carbon 1"/>
                         </neighbours>
                     </annotation>
                     <annotation ref="a23" kind="atom" position="3" element="Carbon" text="Carbon 3 bonded to 1 hydrogen">
                         <components passive="b21,b22"/>
                         <neighbours>
-                            <neighbour location="internal" ref="a22" via="b21" order="double" text="doubly bonded to Carbon 2"/>
-                            <neighbour location="internal" ref="a24" via="b22" order="single" text="doubly bonded to Carbon 4"/>
+                            <neighbour location="internal" ref="a22" via="b21" order="double" text="aromatically bonded to Carbon 2"/>
+                            <neighbour location="internal" ref="a24" via="b22" order="single" text="aromatically bonded to Carbon 4"/>
                         </neighbours>
                     </annotation>
                     <annotation ref="a24" kind="atom" position="4" element="Carbon" text="Carbon 4 bonded to 1 hydrogen">
                         <components passive="b22,b23"/>
                         <neighbours>
-                            <neighbour location="internal" ref="a23" via="b22" order="single" text="doubly bonded to Carbon 3"/>
-                            <neighbour location="internal" ref="a25" via="b23" order="double" text="doubly bonded to Carbon 5"/>
+                            <neighbour location="internal" ref="a23" via="b22" order="single" text="aromatically bonded to Carbon 3"/>
+                            <neighbour location="internal" ref="a25" via="b23" order="double" text="aromatically bonded to Carbon 5"/>
                         </neighbours>
                     </annotation>
                     <annotation ref="a25" kind="atom" position="5" element="Carbon" text="Carbon 5 bonded to 1 hydrogen">
                         <components passive="b23,b24"/>
                         <neighbours>
-                            <neighbour location="internal" ref="a24" via="b23" order="double" text="doubly bonded to Carbon 4"/>
-                            <neighbour location="internal" ref="a26" via="b24" order="single" text="doubly bonded to Carbon 6"/>
+                            <neighbour location="internal" ref="a24" via="b23" order="double" text="aromatically bonded to Carbon 4"/>
+                            <neighbour location="internal" ref="a26" via="b24" order="single" text="aromatically bonded to Carbon 6"/>
                         </neighbours>
                     </annotation>
                     <annotation ref="a26" kind="atom" position="6" element="Carbon" text="Carbon 6 bonded to 1 hydrogen">
                         <components passive="b24,b25"/>
                         <neighbours>
-                            <neighbour location="internal" ref="a25" via="b24" order="single" text="doubly bonded to Carbon 5"/>
-                            <neighbour location="internal" ref="a27" via="b25" order="double" text="doubly bonded to Carbon 1"/>
+                            <neighbour location="internal" ref="a25" via="b24" order="single" text="aromatically bonded to Carbon 5"/>
+                            <neighbour location="internal" ref="a27" via="b25" order="double" text="aromatically bonded to Carbon 1"/>
                         </neighbours>
                     </annotation>
                 </annotation>
                 <annotation ref="rxn-p1-as5" kind="functional-group" position="2" title="Functional group" text="Functional group C O H O.">
                     <components active="a28,a29,a30" passive="b27,b28"/>
                     <neighbours>
-                        <neighbour relation="shared-atom" ref="rxn-p1" via="a28" text="Fused via bridge atom Carbon -1, bridge atom Oxygen -1, bridge atom Oxygen -1 bonded to 1 hydrogen, shared double bond and shared single bond."/>
                         <neighbour relation="bond" ref="rxn-p1-as2" via="b26" order="single" text="single bonded to Ring with 6 elements."/>
+                        <neighbour relation="shared-atom" ref="rxn-p1" via="a28" text="Fused via bridge atom Carbon -1, bridge atom Oxygen -1, bridge atom Oxygen -1 bonded to 1 hydrogen, shared double bond and shared single bond."/>
                         <neighbour relation="shared-atom" ref="rxn-products" via="a28" text="Fused via bridge atom Carbon -1, bridge atom Oxygen -1, bridge atom Oxygen -1 bonded to 1 hydrogen, shared double bond and shared single bond."/>
                     </neighbours>
                     <annotation ref="a28" kind="atom" position="1" element="Carbon" text="Carbon 1">
@@ -314,8 +323,8 @@
                 <annotation ref="rxn-p1-as9" kind="functional-group" position="3" title="Functional group" text="Functional group C H3 C O C O.">
                     <components active="a18,a19,a20,a21,a22" passive="b17,b18,b19,b20"/>
                     <neighbours>
-                        <neighbour relation="shared-atom" ref="rxn-p1" via="a18" text="Fused via bridge atom Carbon -1 bonded to 3 hydrogens, bridge atom Carbon -1, bridge atom Oxygen -1, bridge atom Oxygen -1, bridge atom Carbon -1, shared single bond, shared double bond, shared single bond and shared single bond."/>
                         <neighbour relation="shared-atom" ref="rxn-p1-as2" via="a22" text="Shared atom Carbon 4 with Ring with 6 elements."/>
+                        <neighbour relation="shared-atom" ref="rxn-p1" via="a18" text="Fused via bridge atom Carbon -1 bonded to 3 hydrogens, bridge atom Carbon -1, bridge atom Oxygen -1, bridge atom Oxygen -1, bridge atom Carbon -1, shared single bond, shared double bond, shared single bond and shared single bond."/>
                         <neighbour relation="shared-atom" ref="rxn-products" via="a18" text="Fused via bridge atom Carbon -1 bonded to 3 hydrogens, bridge atom Carbon -1, bridge atom Oxygen -1, bridge atom Oxygen -1, bridge atom Carbon -1, shared single bond, shared double bond, shared single bond and shared single bond."/>
                     </neighbours>
                     <annotation ref="a18" kind="atom" position="1" element="Carbon" text="Carbon 1 bonded to 3 hydrogens">
@@ -343,8 +352,8 @@
                         <components passive="b20"/>
                         <neighbours>
                             <neighbour location="internal" ref="a21" via="b20" order="single" text="single bonded to Oxygen 3"/>
-                            <neighbour location="external" ref="a23" via="b21" order="double" text="doubly bonded to Products: 2 molecules."/>
-                            <neighbour location="external" ref="a27" via="b29" order="single" text="doubly bonded to Products: 2 molecules."/>
+                            <neighbour location="external" ref="a23" via="b21" order="double" text="aromatically bonded to Products: 2 molecules."/>
+                            <neighbour location="external" ref="a27" via="b29" order="single" text="aromatically bonded to Products: 2 molecules."/>
                         </neighbours>
                     </annotation>
                     <annotation ref="a20" kind="atom" position="5" element="Oxygen" text="Oxygen 5">
@@ -360,9 +369,9 @@
                 <annotation ref="rxn-p2-as6" kind="functional-group" position="1" title="Functional group" text="Functional group C O H O.">
                     <components active="a32,a33,a34" passive="b31,b32"/>
                     <neighbours>
-                        <neighbour relation="shared-atom" ref="rxn-p2" via="a32" text="Fused via bridge atom Carbon -1, bridge atom Oxygen -1, bridge atom Oxygen -1 bonded to 1 hydrogen, shared double bond and shared single bond."/>
                         <neighbour relation="shared-atom" ref="rxn-products" via="a32" text="Fused via bridge atom Carbon -1, bridge atom Oxygen -1, bridge atom Oxygen -1 bonded to 1 hydrogen, shared double bond and shared single bond."/>
                         <neighbour relation="bond" ref="rxn-p2-as10" via="b30" order="single" text="single bonded to Functional group C H3."/>
+                        <neighbour relation="shared-atom" ref="rxn-p2" via="a32" text="Fused via bridge atom Carbon -1, bridge atom Oxygen -1, bridge atom Oxygen -1 bonded to 1 hydrogen, shared double bond and shared single bond."/>
                     </neighbours>
                     <annotation ref="a32" kind="atom" position="1" element="Carbon" text="Carbon 1">
                         <components passive="b31,b32"/>
@@ -389,8 +398,8 @@
                     <components active="a31"/>
                     <neighbours>
                         <neighbour relation="shared-atom" ref="rxn-p2" via="a31" text="Shared atom Carbon 1 with Product 2: C H3 C O O H."/>
-                        <neighbour relation="bond" ref="rxn-p2-as6" via="b30" order="single" text="single bonded to Functional group C O H O."/>
                         <neighbour relation="shared-atom" ref="rxn-products" via="a31" text="Shared atom Carbon 1 with Products: 2 molecules."/>
+                        <neighbour relation="bond" ref="rxn-p2-as6" via="b30" order="single" text="single bonded to Functional group C O H O."/>
                     </neighbours>
                     <annotation ref="a31" kind="atom" position="1" element="Carbon" text="Carbon 1 bonded to 3 hydrogens">
                         <neighbours>

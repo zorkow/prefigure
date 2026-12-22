@@ -621,12 +621,13 @@ facts chemSpeech already computes.
    `examples/*_diagcess_translation.xml` files -- those files should
    become redundant with, and replaceable by, this writer's real output
    once it exists, rather than a parallel hand-maintained translation.
-5. Known, deliberately-not-fixed-here limitations to carry into this new
-   writer unchanged, not silently corrected: the single/double bond
-   speech-text mismatch and the spiro/bridge-atom `-1` position-numbering
-   bug, both documented below under "Known issue to fix upstream, not
-   here" -- fixing either is a separate piece of work from adding this
-   output mode.
+5. Known, deliberately-not-fixed-here limitation to carry into this new
+   writer unchanged, not silently corrected: the spiro/bridge-atom `-1`
+   position-numbering bug, documented below under "Known issue to fix
+   upstream, not here" -- fixing it is a separate piece of work from
+   adding this output mode. (A second limitation in this category, a
+   single/double bond speech-text mismatch, was found the same way and
+   has since been fixed upstream -- see that same section.)
 
 ## Phased plan C: chem-api (new upload controller)
 
@@ -664,21 +665,8 @@ This plan adds a parallel route built the same way.
 
 ## Known issue to fix upstream, not here
 
-Several real `<neighbour>` entries in `chemSpeech/demo/aspirin.xml` carry
-"doubly bonded"/"double bond" speech text for a bond whose actual CDK order
-is `single` -- specifically `b3`, `b4`, and `b9`, the three Kekule-single
-bonds of aspirin's aromatic ring (e.g. `a2`'s neighbour over `b3` says
-"doubly bonded to Carbon 6"). Likely chemSpeech's speech generator is
-narrating aromaticity rather than the Kekule single/double split, but
-that's a guess, not a confirmed explanation. This is a chemSpeech-side bug
-or at least an inconsistency to track down and fix in chemSpeech's own
-speech generation -- out of scope for this translation design, and
-deliberately *not* corrected in `examples/aspirin_diagcess_translation.xml`
-(which preserves chemSpeech's real output verbatim, mismatch included,
-since its purpose is a faithful translation, not a corrected one).
-
-Separately, spiro- and bridge-atom position numbers in `<neighbour>` speech
-text are sometimes wrong -- literally `-1` -- in both
+Spiro- and bridge-atom position numbers in `<neighbour>` speech text are
+sometimes wrong -- literally `-1` -- in both
 `chemSpeech/demo/siramesine.xml` and `chemSpeech/demo/aspirin_synthesis.xml`
 (e.g. siramesine's `as1`-to-`as7` neighbour: "Spiro atom Carbon -1 to Ring
 with 6 elements."; aspirin_synthesis's ring-to-Reactants neighbour names
@@ -687,11 +675,29 @@ same neighbour relation, from the *other* atomSet's point of view, is often
 present elsewhere in the same file (siramesine's `as3`-to-`as7` neighbour
 says "Spiro atom Carbon 5", about the same real atom `a11`) -- so this
 looks like chemSpeech computing the position relative to the wrong one of
-the two atomSets it's describing, not a missing/unmappable value. Same
-disposition as the single/double bond issue: a chemSpeech-side bug to track
-down and fix upstream, out of scope here, and preserved verbatim (not
-corrected) in `examples/siramesine_diagcess_translation.xml` and
+the two atomSets it's describing, not a missing/unmappable value. A
+chemSpeech-side bug to track down and fix upstream, out of scope here, and
+preserved verbatim (not corrected) in
+`examples/siramesine_diagcess_translation.xml` and
 `examples/aspirin_synthesis_diagcess_translation.xml`.
+
+### Fixed (2026-12-22): single/double bond speech mismatch
+
+Several real `<neighbour>` entries used to carry "doubly bonded"/"double
+bond" speech text for a bond whose actual CDK order was `single` --
+specifically `b3`, `b4`, and `b9`, the three Kekule-single bonds of
+aspirin's aromatic ring (e.g. `a2`'s neighbour over `b3` said "doubly
+bonded to Carbon 6"). Root cause, confirmed: `Speech.java`'s bond
+narration passed `bond.isAromatic()` as the `describe_bond` template's
+"double" flag, so English claimed "double"/"doubly" for *any* aromatic
+bond regardless of its real order. Every other locale used the same flag
+but said "aromatic" instead of claiming an order (e.g. Dutch "aromatische
+binding"); only English's template hardcoded "doubl{e|y}". Fixed in
+`Speech.properties`/`Speech_full.properties` to say "aromatic"/
+"aromatically" instead, matching the other locales. The example files
+(`examples/{aspirin,siramesine,aspirin_synthesis}_diagcess_translation.xml`)
+have been regenerated from the real writer's corrected output and no
+longer carry this mismatch.
 
 ## Open question this doesn't resolve
 

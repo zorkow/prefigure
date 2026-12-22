@@ -1,189 +1,168 @@
 <!--
   Illustrative example for DIAGCESS_TRANSLATION.md (repo root): the PreFigure
   annotation tree aspirin's molecule would carry under that document's
-  proposed schema, with every speech/text value taken verbatim from
-  chemSpeech's own real native output (Progressive/Production/chemSpeech's
-  demo/aspirin.xml), resolving each SRE_MSG_N token against that file's
-  <messages> block.
+  proposed schema (<components active= passive=>, no per-bond annotations,
+  real resolved speech text, subject= for atoms shared between atomSets, and
+  an explicit position= on every annotation, carrying chemSpeech's own real
+  navigation-order number straight through—not left to sibling document
+  order, which this molecule's own CML atomSet text doesn't actually
+  preserve; see DIAGCESS_TRANSLATION.md's Gap 6).
 
-  This is NOT buildable against today's PreFigure: `annotate()` does not yet
-  skip-and-passthrough non-`annotation` children (needed for <components>/
-  <neighbours> below), so this file illustrates the proposal, not a working
-  diagram. See DIAGCESS_TRANSLATION.md's phased plan for what implementing
-  it would take.
+  Plan B's now-implemented PrefigureAnnotationWriter (chemSpeech,
+  com.progressiveaccess.rich.chemistry.enrich.annotations) produces this
+  verbatim, run against chemSpeech's own bundled
+  resources/input/molecule/aspirin.mol test input via `chemapp -pa -l en`—
+  no longer hand-transcribed, nor produced by a separate, one-off translator
+  script—and, with Plan A's `annotate()` fixes also in place, this file
+  now IS buildable against PreFigure, not just illustrative.
 
-  Simplified from an earlier draft of this file:
-  - `<component>` (a nested list of typed <atom>/<bond> children) is now
-    `<components active="..." passive="...">`: a single element with two
-    comma-separated id-list attributes. "active" members (atoms, atomSets)
-    are independently navigable by diagcess; "passive" members (bonds)
-    never are—they're only ever highlighted as part of something else.
-  - Bond annotations are dropped entirely: since a bond is always passive
-    and never independently navigated to, it doesn't need its own
-    top-level <annotation>. A bond only ever shows up as a `passive=`
-    member of whatever atom/atomSet it belongs to, or as a `via=`
-    reference on a <neighbour>.
-  - Corrected against demo/aspirin.xml, more carefully this time: an atom's
-    own `<components passive="...">` only ever lists the bonds that stay
-    *internal* to its own atomSet context—e.g. a7's real component is
-    just b5,b9, never b10 (a7-a9, which crosses into the carboxylic acid
-    group)—an external bond shows up only in `<neighbours>`, never in
-    `<components>`. An earlier draft of this file wrongly included every
-    touching bond regardless of internal/external.
+  Atom and bond refs are bare CML ids (a7, b5, ...), never prefixed, even
+  though every atomSet ref directly under the root (mol-as1, mol-as2,
+  mol-as3 below) carries the molecule's "mol-" scope prefix, matching
+  molecule.py's real `_scoped_id`-based SVG group-id assignment for
+  atomSets vs. `diagram.add_id(label_el, atom['id'])` (molecule.py:597) for
+  individual atoms/bonds, which is never scoped that way.
 
-  Every annotation below also carries an explicit `position=`, copied
-  straight from chemSpeech's own real `<position>` value for that node
-  (demo/aspirin.xml)—not left to sibling document order. That's
-  deliberate, not incidental: checking real data shows chemSpeech's
-  position-numbering order and the order its own CML `<atomSet>` elements
-  list their member atoms in are two different, uncoordinated orderings of
-  the same data (e.g. the ring's CML order is `a2 a3 a8 a7 a5 a4`; its real
-  position order is `a7(1) a8(2) a5(3) a3(4) a2(5) a4(6)`)—so sibling
-  order in an authored file can't be trusted to reproduce it, and `position=`
-  has to be carried explicitly instead. See DIAGCESS_TRANSLATION.md's Gap 6.
+  One atom is shared between atomSets: a8 (the ring/functional-group
+  junction), appearing both as a8 (its primary occurrence, under the ring)
+  and a8-as3 (its secondary occurrence, under the second functional group),
+  both carrying subject="a8". Every `<components active=>` list uses the
+  bare id (a8) regardless of which atomSet's subtree it's listed under;
+  only the specific nested <annotation ref=> for the non-primary occurrence
+  carries the suffixed id.
 
-  Known issue, not fixed here, to correct upstream in chemSpeech later:
-  several real `<neighbour>` entries below (e.g. a2's neighbour over b3,
-  a7's neighbour over b9) carry "doubly bonded"/"double bond" speech text
-  for a bond whose actual CDK order is single (b3, b4, b9—the three
-  Kekule-single bonds of the aromatic ring). Preserved verbatim here since
-  this file's purpose is a faithful translation of chemSpeech's real
-  output, not a corrected one, but the mismatch itself is real and ought
-  to be tracked down and fixed in chemSpeech's own speech generation.
+  Regenerated 2026-12-22 after fixing an upstream chemSpeech narration bug:
+  Speech.properties's English describe_bond template was conflating
+  aromaticity with double-bond order, so every aromatic bond—including
+  the three real Kekule-single bonds of this very ring (b3, b4, b9)—was
+  narrated as "doubly bonded"/"double bond" regardless of its actual CDK
+  order. Fixed upstream to say "aromatic"/"aromatically" instead, matching
+  every other locale's template (ja/nl/es already did; see commit message
+  for details). This file's speech/text values reflect that fix directly;
+  no corrected-vs-verbatim mismatch remains here (the genuinely
+  non-aromatic double bonds below, e.g. a9's two carbonyl neighbours, still
+  correctly say "double bonded"/"double bond").
 -->
 <annotations>
-  <annotation ref="mol" kind="molecule" position="0"
-              text="Molecule consisting of ring with 6 elements, functional group C O H O and functional group C O C O C H3.">
-    <components active="a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13"
-                 passive="b1,b2,b3,b4,b5,b6,b7,b8,b9,b10,b11,b12,b13"/>
-
-    <annotation ref="mol-as1" kind="ring" position="1" title="Isolated ring"
-                text="Ring with 6 elements. Doubly bonded between positions 1 and 6, doubly bonded between positions 2 and 3 and doubly bonded between positions 4 and 5. Substitutions at positions 1 and 2.">
-      <components active="a2,a3,a4,a5,a7,a8" passive="b2,b3,b4,b5,b6,b9"/>
-      <neighbours>
-        <neighbour relation="shared-atom" ref="mol-as3" via="a8"
-                   text="Shared atom Carbon 2 with Functional group C O C O C H3."/>
-        <neighbour relation="bond" ref="mol-as2" via="b10" order="single"
-                   text="single bonded to Functional group C O H O."/>
-      </neighbours>
-
-      <annotation ref="a2" kind="atom" position="5" element="Carbon" text="Carbon 5 bonded to 1 hydrogen">
-        <components passive="b2,b3"/>
-        <neighbours>
-          <neighbour location="internal" ref="a3" via="b2" order="double" text="doubly bonded to Carbon 4"/>
-          <neighbour location="internal" ref="a4" via="b3" order="single" text="doubly bonded to Carbon 6"/>
-        </neighbours>
-      </annotation>
-      <annotation ref="a3" kind="atom" position="4" element="Carbon" text="Carbon 4 bonded to 1 hydrogen">
-        <components passive="b2,b4"/>
-        <neighbours>
-          <neighbour location="internal" ref="a2" via="b2" order="double" text="doubly bonded to Carbon 5"/>
-          <neighbour location="internal" ref="a5" via="b4" order="single" text="doubly bonded to Carbon 3"/>
-        </neighbours>
-      </annotation>
-      <annotation ref="a4" kind="atom" position="6" element="Carbon" text="Carbon 6 bonded to 1 hydrogen">
-        <components passive="b3,b5"/>
-        <neighbours>
-          <neighbour location="internal" ref="a2" via="b3" order="single" text="doubly bonded to Carbon 5"/>
-          <neighbour location="internal" ref="a7" via="b5" order="double" text="doubly bonded to Carbon 1"/>
-        </neighbours>
-      </annotation>
-      <annotation ref="a5" kind="atom" position="3" element="Carbon" text="Carbon 3 bonded to 1 hydrogen">
-        <components passive="b4,b6"/>
-        <neighbours>
-          <neighbour location="internal" ref="a3" via="b4" order="single" text="doubly bonded to Carbon 4"/>
-          <neighbour location="internal" ref="a8" via="b6" order="double" text="doubly bonded to Carbon 2"/>
-        </neighbours>
-      </annotation>
-      <annotation ref="a7" kind="atom" position="1" element="Carbon" text="Carbon 1">
-        <components passive="b5,b9"/>
-        <neighbours>
-          <neighbour location="internal" ref="a4" via="b5" order="double" text="doubly bonded to Carbon 6"/>
-          <neighbour location="internal" ref="a8" via="b9" order="single" text="doubly bonded to Carbon 2"/>
-          <neighbour location="external" ref="a9" via="b10" order="single" text="single bonded to Functional group C O H O."/>
-        </neighbours>
-      </annotation>
-      <annotation ref="a8" subject="a8" kind="atom" position="2" element="Carbon" text="Carbon 2">
-        <components passive="b6,b9"/>
-        <neighbours>
-          <neighbour location="internal" ref="a5" via="b6" order="double" text="doubly bonded to Carbon 3"/>
-          <neighbour location="internal" ref="a7" via="b9" order="single" text="doubly bonded to Carbon 1"/>
-          <neighbour location="external" ref="a13" via="b11" order="single" text="single bonded to Functional group C O C O C H3."/>
-        </neighbours>
-      </annotation>
+    <annotation ref="mol" kind="molecule" position="0" text="Molecule consisting of ring with 6 elements, functional group C O H O and functional group C O C O C H3.">
+        <components active="a1,a2,a3,a4,a5,a6,a7,a8,a9,a10,a11,a12,a13" passive="b1,b2,b3,b4,b5,b6,b7,b8,b9,b10,b11,b12,b13"/>
+        <annotation ref="mol-as1" kind="ring" position="1" title="Isolated ring" text="Ring with 6 elements. Aromatically bonded between positions 1 and 6, aromatically bonded between positions 2 and 3 and aromatically bonded between positions 4 and 5. Substitutions at positions 1 and 2.">
+            <components active="a2,a3,a4,a5,a7,a8" passive="b2,b3,b4,b5,b6,b9"/>
+            <neighbours>
+                <neighbour relation="shared-atom" ref="mol-as3" via="a8" text="Shared atom Carbon 2 with Functional group C O C O C H3."/>
+                <neighbour relation="bond" ref="mol-as2" via="b10" order="single" text="single bonded to Functional group C O H O."/>
+            </neighbours>
+            <annotation ref="a7" kind="atom" position="1" element="Carbon" text="Carbon 1">
+                <components passive="b5,b9"/>
+                <neighbours>
+                    <neighbour location="internal" ref="a4" via="b5" order="double" text="aromatically bonded to Carbon 6"/>
+                    <neighbour location="internal" ref="a8" via="b9" order="single" text="aromatically bonded to Carbon 2"/>
+                    <neighbour location="external" ref="a9" via="b10" order="single" text="single bonded to Functional group C O H O."/>
+                </neighbours>
+            </annotation>
+            <annotation ref="a8" subject="a8" kind="atom" position="2" element="Carbon" text="Carbon 2">
+                <components passive="b6,b9"/>
+                <neighbours>
+                    <neighbour location="internal" ref="a5" via="b6" order="double" text="aromatically bonded to Carbon 3"/>
+                    <neighbour location="internal" ref="a7" via="b9" order="single" text="aromatically bonded to Carbon 1"/>
+                    <neighbour location="external" ref="a13" via="b11" order="single" text="single bonded to Functional group C O C O C H3."/>
+                </neighbours>
+            </annotation>
+            <annotation ref="a5" kind="atom" position="3" element="Carbon" text="Carbon 3 bonded to 1 hydrogen">
+                <components passive="b4,b6"/>
+                <neighbours>
+                    <neighbour location="internal" ref="a3" via="b4" order="single" text="aromatically bonded to Carbon 4"/>
+                    <neighbour location="internal" ref="a8" via="b6" order="double" text="aromatically bonded to Carbon 2"/>
+                </neighbours>
+            </annotation>
+            <annotation ref="a3" kind="atom" position="4" element="Carbon" text="Carbon 4 bonded to 1 hydrogen">
+                <components passive="b2,b4"/>
+                <neighbours>
+                    <neighbour location="internal" ref="a2" via="b2" order="double" text="aromatically bonded to Carbon 5"/>
+                    <neighbour location="internal" ref="a5" via="b4" order="single" text="aromatically bonded to Carbon 3"/>
+                </neighbours>
+            </annotation>
+            <annotation ref="a2" kind="atom" position="5" element="Carbon" text="Carbon 5 bonded to 1 hydrogen">
+                <components passive="b2,b3"/>
+                <neighbours>
+                    <neighbour location="internal" ref="a3" via="b2" order="double" text="aromatically bonded to Carbon 4"/>
+                    <neighbour location="internal" ref="a4" via="b3" order="single" text="aromatically bonded to Carbon 6"/>
+                </neighbours>
+            </annotation>
+            <annotation ref="a4" kind="atom" position="6" element="Carbon" text="Carbon 6 bonded to 1 hydrogen">
+                <components passive="b3,b5"/>
+                <neighbours>
+                    <neighbour location="internal" ref="a2" via="b3" order="single" text="aromatically bonded to Carbon 5"/>
+                    <neighbour location="internal" ref="a7" via="b5" order="double" text="aromatically bonded to Carbon 1"/>
+                </neighbours>
+            </annotation>
+        </annotation>
+        <annotation ref="mol-as2" kind="functional-group" position="2" title="Functional group" text="Functional group C O H O.">
+            <components active="a9,a11,a12" passive="b12,b13"/>
+            <neighbours>
+                <neighbour relation="bond" ref="mol-as1" via="b10" order="single" text="single bonded to Ring with 6 elements."/>
+            </neighbours>
+            <annotation ref="a9" kind="atom" position="1" element="Carbon" text="Carbon 1">
+                <components passive="b12,b13"/>
+                <neighbours>
+                    <neighbour location="external" ref="a7" via="b10" order="single" text="single bonded to Ring with 6 elements."/>
+                    <neighbour location="internal" ref="a11" via="b12" order="double" text="double bonded to Oxygen 3"/>
+                    <neighbour location="internal" ref="a12" via="b13" order="single" text="single bonded to Oxygen 2"/>
+                </neighbours>
+            </annotation>
+            <annotation ref="a12" kind="atom" position="2" element="Oxygen" text="Oxygen 2 bonded to 1 hydrogen">
+                <components passive="b13"/>
+                <neighbours>
+                    <neighbour location="internal" ref="a9" via="b13" order="single" text="single bonded to Carbon 1"/>
+                </neighbours>
+            </annotation>
+            <annotation ref="a11" kind="atom" position="3" element="Oxygen" text="Oxygen 3">
+                <components passive="b12"/>
+                <neighbours>
+                    <neighbour location="internal" ref="a9" via="b12" order="double" text="double bonded to Carbon 1"/>
+                </neighbours>
+            </annotation>
+        </annotation>
+        <annotation ref="mol-as3" kind="functional-group" position="3" title="Functional group" text="Functional group C O C O C H3.">
+            <components active="a1,a6,a8,a10,a13" passive="b1,b7,b8,b11"/>
+            <neighbours>
+                <neighbour relation="shared-atom" ref="mol-as1" via="a8" text="Shared atom Carbon 1 with Ring with 6 elements."/>
+            </neighbours>
+            <annotation ref="a8-as3" subject="a8" kind="atom" position="1" element="Carbon" text="Carbon 1">
+                <components passive="b11"/>
+                <neighbours>
+                    <neighbour location="external" ref="a5" via="b6" order="double" text="aromatically bonded to Ring with 6 elements."/>
+                    <neighbour location="external" ref="a7" via="b9" order="single" text="aromatically bonded to Ring with 6 elements."/>
+                    <neighbour location="internal" ref="a13" via="b11" order="single" text="single bonded to Oxygen 2"/>
+                </neighbours>
+            </annotation>
+            <annotation ref="a13" kind="atom" position="2" element="Oxygen" text="Oxygen 2">
+                <components passive="b8,b11"/>
+                <neighbours>
+                    <neighbour location="internal" ref="a6" via="b8" order="single" text="single bonded to Carbon 3"/>
+                    <neighbour location="internal" ref="a8" via="b11" order="single" text="single bonded to Carbon 1"/>
+                </neighbours>
+            </annotation>
+            <annotation ref="a6" kind="atom" position="3" element="Carbon" text="Carbon 3">
+                <components passive="b1,b7,b8"/>
+                <neighbours>
+                    <neighbour location="internal" ref="a1" via="b1" order="single" text="single bonded to Carbon 5"/>
+                    <neighbour location="internal" ref="a10" via="b7" order="double" text="double bonded to Oxygen 4"/>
+                    <neighbour location="internal" ref="a13" via="b8" order="single" text="single bonded to Oxygen 2"/>
+                </neighbours>
+            </annotation>
+            <annotation ref="a10" kind="atom" position="4" element="Oxygen" text="Oxygen 4">
+                <components passive="b7"/>
+                <neighbours>
+                    <neighbour location="internal" ref="a6" via="b7" order="double" text="double bonded to Carbon 3"/>
+                </neighbours>
+            </annotation>
+            <annotation ref="a1" kind="atom" position="5" element="Carbon" text="Carbon 5 bonded to 3 hydrogens">
+                <components passive="b1"/>
+                <neighbours>
+                    <neighbour location="internal" ref="a6" via="b1" order="single" text="single bonded to Carbon 3"/>
+                </neighbours>
+            </annotation>
+        </annotation>
     </annotation>
-
-    <annotation ref="mol-as2" kind="functional-group" position="2" title="Functional group" text="Functional group C O H O.">
-      <components active="a9,a11,a12" passive="b12,b13"/>
-      <neighbours>
-        <neighbour relation="bond" ref="mol-as1" via="b10" order="single"
-                   text="single bonded to Ring with 6 elements."/>
-      </neighbours>
-
-      <annotation ref="a9" kind="atom" position="1" element="Carbon" text="Carbon 1">
-        <components passive="b12,b13"/>
-        <neighbours>
-          <neighbour location="external" ref="a7" via="b10" order="single" text="single bonded to Ring with 6 elements."/>
-          <neighbour location="internal" ref="a11" via="b12" order="double" text="double bonded to Oxygen 3"/>
-          <neighbour location="internal" ref="a12" via="b13" order="single" text="single bonded to Oxygen 2"/>
-        </neighbours>
-      </annotation>
-      <annotation ref="a11" kind="atom" position="3" element="Oxygen" text="Oxygen 3">
-        <components passive="b12"/>
-        <neighbours>
-          <neighbour location="internal" ref="a9" via="b12" order="double" text="double bonded to Carbon 1"/>
-        </neighbours>
-      </annotation>
-      <annotation ref="a12" kind="atom" position="2" element="Oxygen" text="Oxygen 2 bonded to 1 hydrogen">
-        <components passive="b13"/>
-        <neighbours>
-          <neighbour location="internal" ref="a9" via="b13" order="single" text="single bonded to Carbon 1"/>
-        </neighbours>
-      </annotation>
-    </annotation>
-
-    <annotation ref="mol-as3" kind="functional-group" position="3" title="Functional group" text="Functional group C O C O C H3.">
-      <components active="a1,a6,a8,a10,a13" passive="b1,b7,b8,b11"/>
-      <neighbours>
-        <neighbour relation="shared-atom" ref="mol-as1" via="a8"
-                   text="Shared atom Carbon 1 with Ring with 6 elements."/>
-      </neighbours>
-
-      <annotation ref="a1" kind="atom" position="5" element="Carbon" text="Carbon 5 bonded to 3 hydrogens">
-        <components passive="b1"/>
-        <neighbours>
-          <neighbour location="internal" ref="a6" via="b1" order="single" text="single bonded to Carbon 3"/>
-        </neighbours>
-      </annotation>
-      <annotation ref="a6" kind="atom" position="3" element="Carbon" text="Carbon 3">
-        <components passive="b1,b7,b8"/>
-        <neighbours>
-          <neighbour location="internal" ref="a1" via="b1" order="single" text="single bonded to Carbon 5"/>
-          <neighbour location="internal" ref="a10" via="b7" order="double" text="double bonded to Oxygen 4"/>
-          <neighbour location="internal" ref="a13" via="b8" order="single" text="single bonded to Oxygen 2"/>
-        </neighbours>
-      </annotation>
-      <annotation ref="a10" kind="atom" position="4" element="Oxygen" text="Oxygen 4">
-        <components passive="b7"/>
-        <neighbours>
-          <neighbour location="internal" ref="a6" via="b7" order="double" text="double bonded to Carbon 3"/>
-        </neighbours>
-      </annotation>
-      <annotation ref="a13" kind="atom" position="2" element="Oxygen" text="Oxygen 2">
-        <components passive="b8,b11"/>
-        <neighbours>
-          <neighbour location="internal" ref="a6" via="b8" order="single" text="single bonded to Carbon 3"/>
-          <neighbour location="internal" ref="a8" via="b11" order="single" text="single bonded to Carbon 1"/>
-        </neighbours>
-      </annotation>
-      <annotation ref="a8-as3" subject="a8" kind="atom" position="1" element="Carbon" text="Carbon 1">
-        <components passive="b11"/>
-        <neighbours>
-          <neighbour location="external" ref="a5" via="b6" order="double" text="doubly bonded to Ring with 6 elements."/>
-          <neighbour location="external" ref="a7" via="b9" order="single" text="doubly bonded to Ring with 6 elements."/>
-          <neighbour location="internal" ref="a13" via="b11" order="single" text="single bonded to Oxygen 2"/>
-        </neighbours>
-      </annotation>
-    </annotation>
-  </annotation>
 </annotations>
