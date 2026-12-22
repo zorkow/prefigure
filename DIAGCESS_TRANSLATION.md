@@ -710,6 +710,42 @@ have been regenerated from the real writer's default (non-`-ar`) output,
 so they show real-order narration throughout, with no aromatic wording
 anywhere and no `<bondType>` in their (not-shown-here) CML counterpart.
 
+### Fixed (2026-12-22): a reaction's own atom/bond ids never matched their real SVG element
+
+Found by inspecting a real built diagram's rendered SVG/browser DOM
+directly, not just chemSpeech's native XML (which says nothing about
+SVG ids): `molecule.py`'s own reaction-rendering code
+(`_lay_out_components`/`_translate_component`) renames every atom's and
+bond's id with a bare `r1-`/`r2-`/`p1-`/`p2-` prefix -- one flat level,
+never chained through the reaction's own `"rxn-"` ancestor prefix --
+before drawing it, so reactant 1's bond `b4` is rendered as SVG id
+`...-r1-b4`, never `...-b4`. `annotate()` never added that scope to its
+own compiled output at all -- every `<component>`/`<neighbours>`'s
+`<via>`/atom-wrapper text stayed bare `...-b4` -- so **every reactant/
+product atom and bond was unreachable for highlighting or zooming in a
+reaction diagram**, regardless of diagram size: `Molecule.combine_()`'s
+`svg.getElementById()` lookup simply never found a match. This was the
+real, practical form of the "reaction annotation... incorrect ids" issue
+that prompted the `<children>` fix above, and strictly more serious than
+it (a molecule-level diagram was never affected -- its atoms/bonds are
+never scoped at all).
+
+Fixed in `annotations.py` by building one id -> scope lookup
+(`id_scope`, via `_build_bond_index`/`_scoped`) from the authored tree
+up front, then consulting it for every individual atom/bond id at the
+point it becomes output text -- not a single scope inherited top-down
+through the tree walk, since one node (the reaction root, or its
+reactants/products group) lists atoms/bonds from *several* different
+reactant/product molecules at once in its own single `<components
+active= passive=>`, each needing its own distinct answer no single
+inherited value could give. AtomSet ids needed no fix: an atomSet's own
+authored `ref=` already spells out its full ancestor chain directly
+(`rxn-r1-as1`, not bare `as1`), and real rendering already honors that
+chain via `_scoped_id`, confirmed by diffing a real `prefig build` of
+`aspirin_synthesis_diagcess_translation.xml`'s actual output SVG against
+its own compiled annotations, not just this repo's own Python-only
+compile-and-compare harness.
+
 ## Open question this doesn't resolve
 
 Whether a future diagcess actually *wants* `<component>`/`<neighbours>` in

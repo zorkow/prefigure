@@ -20,13 +20,19 @@
   with Plan A's `annotate()` fixes also in place, this file now IS
   buildable against PreFigure, not just illustrative.
 
-  Atom and bond refs are bare CML ids (a15, b7, ...) even inside a
-  reactant/product component—NOT prefixed with its rxn-r1-/rxn-p1-style
-  label. Checked against molecule.py's actual rendering code: individual
-  atom/bond SVG elements are always id'd from the bare CML id
-  (`diagram.add_id(label_el, atom['id'])`, molecule.py:597)—only
-  atomSets and the reactant/product wrapper group itself go through
-  `_scoped_id`.
+  Atom and bond refs are authored as bare CML ids (a15, b7, ...) even
+  inside a reactant/product component—NOT written with its rxn-r1-/
+  rxn-p1-style label, matching chemSpeech's own real writer output
+  exactly. The compiler adds that scoping itself, on the way to the
+  compiled SVG-matching id—see the 2026-12-22 paragraph below about
+  molecule.py's own real reaction rendering, which stamps every atom/
+  bond inside one reactant/product with a bare r1-/r2-/p1-/p2- (not
+  rxn-r1-/rxn-p1-) prefix that this authored file never spells out, and
+  that PreFigure's own annotate() has to reconstruct and add back on
+  compilation. AtomSets don't need this: their own ref= already spells
+  out the right prefix directly (rxn-r1-as1, not bare as1), since an
+  atomSet's authored ref= already carries its ancestor chain, the same
+  way plain aspirin's mol-as1 does.
 
   Two atoms are shared between atomSets within one reactant/product, the
   same pattern as plain aspirin's a8: reactant 2's a15 (acetic anhydride,
@@ -72,6 +78,35 @@
   only ever synthesized by annotate() when it compiles a file like this
   one, never written here—so nothing below changes; confirmed
   byte-identical to chemSpeech's unchanged writer output.
+
+  Checked, not regenerated, 2026-12-22 (same day again) against a third,
+  deeper fix to PreFigure's own compiler, found by inspecting a real
+  built diagram's actual rendered SVG/browser DOM directly (not just
+  chemSpeech's native XML, which says nothing about SVG ids at all):
+  molecule.py's own reaction-rendering code (_lay_out_components/
+  _translate_component) renames every atom's and bond's id with a bare
+  r1-/r2-/p1-/p2- prefix—one flat level, never chained through "rxn-"—
+  before drawing it, so bond b4 of reactant 1 is rendered as SVG id
+  "...-r1-b4", never "...-b4". annotate() never added that scope to its
+  own compiled atom/bond references at all (every <component>/<via>/
+  atom-wrapper text here used to stay bare "...-b4"), so none of them
+  ever actually matched their real SVG element outside a reaction—every
+  reactant/product atom and bond was unreachable for
+  highlighting/zooming, the real, practical bug behind the "reaction
+  annotation" issue noted above, independent of and more serious than
+  the <children> fix. Fixed by building one id->scope lookup (id_scope,
+  see _build_bond_index/_scoped in annotations.py) up front from this
+  same authored tree, then consulting it for every individual atom/bond
+  id wherever one becomes output text—never a single scope inherited
+  top-down, since one node here (rxn, rxn-reactants) lists atoms/bonds
+  from several different reactant/product molecules at once in its own
+  <components active= passive=>, each needing its own distinct answer.
+  AtomSet ids were already correct and are untouched: their own ref=
+  already carries the right prefix directly, confirmed against a real
+  `prefig build` of this file's content, not just this repo's own
+  Python-only compile-and-compare harness. Nothing below changes—this
+  authored file's own refs stay the bare ids chemSpeech's real writer
+  already produces; only the compiler's internal id computation did.
 -->
 <annotations>
     <annotation ref="rxn" kind="reaction" position="0" text="Reaction of 2 reactant molecules giving 2 product molecules.">
