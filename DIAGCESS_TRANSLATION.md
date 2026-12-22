@@ -694,10 +694,21 @@ bond regardless of its real order. Every other locale used the same flag
 but said "aromatic" instead of claiming an order (e.g. Dutch "aromatische
 binding"); only English's template hardcoded "doubl{e|y}". Fixed in
 `Speech.properties`/`Speech_full.properties` to say "aromatic"/
-"aromatically" instead, matching the other locales. The example files
+"aromatically" instead, matching the other locales.
+
+Same day, as a follow-up: that aromaticity-aware wording is now hidden
+behind a new `EnricherConfig#aromaticity()` flag (CLI: `-ar`/
+`--aromaticity`), **off by default**. With the flag off (the default),
+every bond -- aromatic or not -- is narrated by its real CDK order alone
+(e.g. `b3`/`b4`/`b9` now say "single bonded"/"single bond", not
+"aromatic"); the enriched CML's `<bondType dictRef="cdk:aromaticBond" />`
+marker is likewise stripped by default, the same way `CmlWriter` already
+strips every `<scalar>`. Pass `-ar` to restore the aromaticity-aware
+wording and keep the marker. The example files
 (`examples/{aspirin,siramesine,aspirin_synthesis}_diagcess_translation.xml`)
-have been regenerated from the real writer's corrected output and no
-longer carry this mismatch.
+have been regenerated from the real writer's default (non-`-ar`) output,
+so they show real-order narration throughout, with no aromatic wording
+anywhere and no `<bondType>` in their (not-shown-here) CML counterpart.
 
 ## Open question this doesn't resolve
 
