@@ -397,8 +397,22 @@ def annotate(element, diagram, parent = None, chem_index = None):
             # initMap_ accepts interchangeably) instead of hardcoding
             # 'active', so an atomSet child is listed as grouped/atomSet,
             # not misreported as active/atom.
+            #
+            # child.text comes from annotation[0].text (the subject
+            # wrapper's own already-resolved text), not annotation.get('id')
+            # -- for a chemistry atom with subject= (a shared atom's
+            # secondary, duplicate-ref occurrence, e.g. ref="a15-as8"
+            # subject="a15"), annotation['id'] is still that duplicate's own
+            # unique ref (needed so its own top-level <annotation id=> stays
+            # addressable), but annotation[0].text is already the real,
+            # subject-resolved atom id (bare "a15") -- matching what every
+            # other reference to this atom (<components active=>,
+            # <neighbours>'s <via>) already uses, and what chemSpeech's own
+            # real native <children> carries (never the ref=-only duplicate
+            # id). Identical to annotation.get('id') for every other kind
+            # (atomSet/bond/non-subject atom), where there's no such split.
             child = ET.Element(annotation[0].tag)
-            child.text = annotation.get('id')
+            child.text = annotation[0].text
             children.append(child)
     else:
         position = 0
