@@ -73,6 +73,77 @@ def _build_chem_index(element, index):
         if child.tag == 'annotation':
             _build_chem_index(child, index)
 
+def _build_bond_index(element, bond_ids, bond_atoms, bond_order):
+    """Depth-first walk of the pristine AUTHORED tree, before annotate()
+    mutates anything, recovering what the authored compact schema never
+    gives a bond directly: its own two connected (unprefixed) atom ids
+    and its order=. The schema drops a bond's own top-level annotation
+    entirely (chemistry's "a bond is always passive, never independently
+    navigated" design) -- but diagcess.js's own Molecule.combine_()
+    (packages/prefig/resources/diagcess/diagcess.js) only ever links an
+    SVG element to objects that exist in CML.initMap_'s map, which is
+    built purely from <annotations > annotation> -- so a bond still
+    needs its own <annotation> to ever be found/highlighted at all, even
+    though it has no <parents>/<neighbours> of its own in real native
+    output (see _synthesize_bond_annotation). Recovered from every atom-
+    level <neighbour location= ref= via= order=> (present reciprocally
+    from both connected atoms) and every <components passive=> (the
+    authoritative list of every bond id that exists at all, including
+    the rare one with no neighbour of its own)."""
+    if element.tag is ET.Comment:
+        return
+    if element.get('kind') == 'atom':
+        self_id = element.get('ref')
+        components = element.find('components')
+        if components is not None and components.get('passive'):
+            bond_ids.update(id_ for id_ in components.get('passive').split(',') if id_)
+        neighbours = element.find('neighbours')
+        if neighbours is not None:
+            for nb in neighbours:
+                if nb.tag != 'neighbour':
+                    continue
+                via = nb.get('via')
+                if nb.get('location') is None or via is None:
+                    continue
+                bond_ids.add(via)
+                atoms = bond_atoms.setdefault(via, [])
+                for atom_id in (self_id, nb.get('ref')):
+                    if atom_id is not None and atom_id not in atoms:
+                        atoms.append(atom_id)
+                order = nb.get('order')
+                if order is not None:
+                    bond_order[via] = order
+    for child in element:
+        if child.tag == 'annotation':
+            _build_bond_index(child, bond_ids, bond_atoms, bond_order)
+
+def _synthesize_bond_annotation(bond_id, atoms, order, diagram):
+    """A bond's own top-level <annotation>, matching chemSpeech's real
+    native shape exactly: typed <bond type=order> subject wrapper, a
+    <position> placeholder (the authored schema never carries one for a
+    bond -- same documented simplification as a <via>'s own position,
+    see _chem_via), and a <component> of its two connected atoms. No
+    <parents>/<neighbours>/speech=: a bond is never independently
+    tree-navigable or narrated on its own in real native output either."""
+    annotation = ET.Element('annotation')
+    prefixed_id = diagram.prepend_id_prefix(bond_id)
+    annotation.set('id', prefixed_id)
+    wrapper = ET.Element('bond')
+    if order:
+        wrapper.set('type', order)
+    wrapper.text = prefixed_id
+    annotation.append(wrapper)
+    position = ET.Element('position')
+    position.text = '0'
+    annotation.append(position)
+    component = ET.Element('component')
+    for atom_id in atoms:
+        atom = ET.Element('atom')
+        atom.text = diagram.prepend_id_prefix(atom_id)
+        component.append(atom)
+    annotation.append(component)
+    return annotation
+
 def _chem_target_wrapper(chem_index, target_id, text, default_tag):
     tag, type_ = chem_index.get(target_id, (default_tag, None))
     wrapper = ET.Element(tag)
@@ -184,16 +255,24 @@ def annotations(element, diagram, parent, outline_group):
     default_annotations = diagram.get_default_annotations()
     default_annotations_added = False
     # Built once, from the pristine authored tree, before any subelement
-    # is mutated below -- see _build_chem_index's own docstring.
+    # is mutated below -- see _build_chem_index's and _build_bond_index's
+    # own docstrings.
     chem_index = {}
+    bond_ids, bond_atoms, bond_order = set(), {}, {}
     for subelement in element:
         _build_chem_index(subelement, chem_index)
+        _build_bond_index(subelement, bond_ids, bond_atoms, bond_order)
     for subelement in element:
         if not default_annotations_added:
             for index, annotation in enumerate(default_annotations):
                 subelement.insert(index, annotation)
             default_annotations_added = True
         annotate(subelement, diagram, chem_index=chem_index)
+    # Chemistry only: give every bond the standalone <annotation> the
+    # authored schema itself never provides (see _build_bond_index).
+    for bond_id in bond_ids:
+        diagram.add_annotation(_synthesize_bond_annotation(
+            bond_id, bond_atoms.get(bond_id, []), bond_order.get(bond_id), diagram))
 
 def annotate(element, diagram, parent = None, chem_index = None):
     if chem_index is None:
