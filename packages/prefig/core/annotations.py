@@ -31,9 +31,14 @@ language = 'en'
 #     its first child as the target (text content again, not ref=) and
 #     every remaining child as a <via>; Via reads its own first child as
 #     the same way and a second as an integer position.
-# Individual atom/bond ids are never run through diagram.prepend_id_prefix
-# (matching molecule.py's real, unprefixed atom/bond SVG ids); an atomSet
-# target's id is, the same way a top-level ref= already is.
+# diagcess.js finds the SVG element to highlight/zoom to purely by this
+# text content used as a plain id= lookup (e.g. an <bond>b2</bond> looks
+# for id="b2" in the page). molecule.py's own SVG elements get their
+# id= through diagram.add_id(), which itself always calls diagram.
+# prepend_id_prefix() -- so every atom/bond/atomSet id text here must be
+# run through that same prepend_id_prefix(), with no exception, or it
+# won't match the id= actually rendered once any diagram-level prefix is
+# configured.
 
 # kind= values this translation doesn't give their own title= (ring/
 # subring/chain/functional-group all do); native type= falls back to
@@ -76,7 +81,7 @@ def _chem_target_wrapper(chem_index, target_id, text, default_tag):
     wrapper.text = text
     return wrapper
 
-def _chem_via(chem_index, via_id, relation, order):
+def _chem_via(chem_index, via_id, relation, order, diagram):
     # An atom-level neighbour (no relation=, only location=) always
     # connects via a bond, the same as an atomset-level relation="bond"
     # one -- only an atomset-level relation="shared-atom" connects via an
@@ -97,7 +102,7 @@ def _chem_via(chem_index, via_id, relation, order):
     child = ET.Element(child_tag)
     if child_type:
         child.set('type', child_type)
-    child.text = via_id
+    child.text = diagram.prepend_id_prefix(via_id)
     via.append(child)
     # diagcess.js's Via reads a second child as an integer position, used
     # only for sequential chain-direction sensing -- the authored schema
@@ -111,10 +116,7 @@ def _expand_neighbour(authored, chem_index, diagram):
     location = authored.get('location')
     relation = authored.get('relation')
     target_id = authored.get('ref')
-    # An atom-level neighbour's ref= targets another bare atom (never
-    # prefixed); an atomset-level one's targets an atomSet, prefixed the
-    # same way a top-level ref= already is.
-    target_text = target_id if location is not None else diagram.prepend_id_prefix(target_id)
+    target_text = diagram.prepend_id_prefix(target_id)
     neighbour = ET.Element('neighbour')
     if location is not None:
         neighbour.set('location', location)
@@ -132,7 +134,7 @@ def _expand_neighbour(authored, chem_index, diagram):
     # defined, so there's nothing truthful to fall back to anyway).
     default_tag = 'atom' if location is not None else 'atomSet'
     neighbour.append(_chem_target_wrapper(chem_index, target_id, target_text, default_tag))
-    neighbour.append(_chem_via(chem_index, authored.get('via'), relation, authored.get('order')))
+    neighbour.append(_chem_via(chem_index, authored.get('via'), relation, authored.get('order'), diagram))
     return neighbour
 
 def _expand_neighbours(authored_neighbours, chem_index, diagram):
@@ -142,17 +144,17 @@ def _expand_neighbours(authored_neighbours, chem_index, diagram):
             neighbours.append(_expand_neighbour(child, chem_index, diagram))
     return neighbours
 
-def _expand_components(authored_components):
+def _expand_components(authored_components, diagram):
     component = ET.Element('component')
     for id_ in (authored_components.get('active') or '').split(','):
         if id_:
             atom = ET.Element('atom')
-            atom.text = id_
+            atom.text = diagram.prepend_id_prefix(id_)
             component.append(atom)
     for id_ in (authored_components.get('passive') or '').split(','):
         if id_:
             bond = ET.Element('bond')
-            bond.text = id_
+            bond.text = diagram.prepend_id_prefix(id_)
             component.append(bond)
     return component
 
@@ -268,18 +270,18 @@ def annotate(element, diagram, parent = None, chem_index = None):
         if type_:
             el.set('type', type_)
         if tag == 'atom':
-            # Always bare: must match the real, unprefixed CML/SVG atom
-            # id (molecule.py's own convention, confirmed via its
-            # diagram.add_id(label_el, atom['id'])), never diagram.
-            # prepend_id_prefix's page-level scoping -- unlike an atomSet,
-            # whose own id (and every reference to it) IS scoped that way.
-            # subject= overrides which bare id this wrapper carries: a
-            # shared atom duplicated across atomSets keeps one real atom
-            # id throughout chemSpeech's own native output, never the
-            # ref= this duplicate <annotation> needed only to stay unique
-            # in the authored XML tree (DIAGCESS_TRANSLATION.md's
-            # subject= design).
-            el.text = element.get('subject', bare_ref)
+            # molecule.py's own atom label gets its SVG id= through
+            # diagram.add_id(label_el, atom['id']), which itself always
+            # calls diagram.prepend_id_prefix() -- so diagcess.js's own
+            # plain id= lookup for this wrapper's text needs that same
+            # prefix, or it won't find the rendered element. subject=
+            # overrides which real atom id this wrapper carries: a shared
+            # atom duplicated across atomSets keeps one real atom id
+            # throughout chemSpeech's own native output, never the ref=
+            # this duplicate <annotation> needed only to stay unique in
+            # the authored XML tree (DIAGCESS_TRANSLATION.md's subject=
+            # design).
+            el.text = diagram.prepend_id_prefix(element.get('subject', bare_ref))
         else:
             el.text = element.get('id')
     elif len(nested_annotations) > 0:
@@ -354,7 +356,7 @@ def annotate(element, diagram, parent = None, chem_index = None):
         if subelement.tag == 'annotation':
             annotate(subelement, diagram, parent=annotation, chem_index=chem_index)
         elif subelement.tag == 'components':
-            annotation.append(_expand_components(subelement))
+            annotation.append(_expand_components(subelement, diagram))
         elif subelement.tag == 'neighbours':
             annotation.append(_expand_neighbours(subelement, chem_index, diagram))
         else:
