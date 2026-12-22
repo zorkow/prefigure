@@ -5,36 +5,156 @@ import copy
 log = logging.getLogger('prefigure')
 language = 'en'
 
-# Non-`annotation` children an authored node can carry, copied onto the
-# compiled element verbatim (see annotate()'s descend-the-tree step)
-# instead of being recursed into as if they were themselves annotations.
-# A few of these tags carry attributes that are themselves ids of other
-# nodes (e.g. chemistry's <components active= passive=> and
-# <neighbours><neighbour ref= via=>) and need the same
-# diagram.prepend_id_prefix() treatment annotate() already gives a
-# top-level ref=, or they won't resolve once any diagram-level id
-# prefix/suffix is active. Keyed by tag name so a future module can add
-# its own passthrough tag here without touching annotate() itself.
-ID_LIST_ATTRS_BY_TAG = {
-    'components': ('active', 'passive'),
-}
-ID_ATTRS_BY_CHILD_TAG = {
-    'neighbour': ('ref', 'via'),
+# DIAGCESS_TRANSLATION.md's compact authored chemistry schema
+# (<components active= passive=>, <neighbours><neighbour relation= ref=
+# via= order=>) is NOT itself diagcess.js's native format -- it exists
+# purely for a human (or a mechanical translator) to author by hand.
+# annotate() has to EXPAND it into the shape chemSpeech's own native
+# diagcess output already uses, and that diagcess.js's own CML/ChemObj/
+# Atom/Bond/AtomSet/Neighbour/Via classes (packages/prefig/resources/
+# diagcess/diagcess.js) actually read -- confirmed directly against both
+# that bundle and chemSpeech's real demo/{aspirin,siramesine,
+# aspirin_synthesis}.xml:
+#   - <annotation>'s FIRST child is a typed subject wrapper, <atom type=
+#     element>id</atom> or <atomSet type=kind-title>id</atomSet> --
+#     CML.initMap_ switches on this child's own tag name (also accepting
+#     the generic active/passive/grouped this file already uses for non-
+#     chemistry content) to decide whether to instantiate an Atom, Bond or
+#     AtomSet, and reads its text content (not an attribute) as the id.
+#   - its own full atom/bond membership is a SINGULAR <component> (not
+#     the plural, attribute-based <components> this file builds for non-
+#     chemistry content) of bare <atom>/<bond> children -- queried via
+#     "component > atom,active" / "component bond,passive".
+#   - <neighbours><neighbour location?= speech2=><TARGET type=>id</TARGET
+#     ><via type=><atom-or-bond type=>id</><position></></neighbour>
+#     </neighbours> -- queried via "neighbours neighbour"; Neighbour reads
+#     its first child as the target (text content again, not ref=) and
+#     every remaining child as a <via>; Via reads its own first child as
+#     the same way and a second as an integer position.
+# Individual atom/bond ids are never run through diagram.prepend_id_prefix
+# (matching molecule.py's real, unprefixed atom/bond SVG ids); an atomSet
+# target's id is, the same way a top-level ref= already is.
+
+# kind= values this translation doesn't give their own title= (ring/
+# subring/chain/functional-group all do); native type= falls back to
+# this. Reactants vs Products aren't distinguishable from kind="group"
+# alone -- the authored schema doesn't carry a title= for either -- so
+# both fall back to the same generic "Group", a known simplification.
+CHEM_KIND_TYPE_FALLBACK = {
+    'molecule': 'Molecule',
+    'reaction': 'Reaction',
+    'group': 'Group',
 }
 
-def _reprefix_id_list(diagram, value):
-    return ','.join(diagram.prepend_id_prefix(part) for part in value.split(','))
+def _chem_wrapper_tag_type(element):
+    """The native (tag, type) diagcess.js's CML.initMap_ needs to see as
+    this authored element's own compiled <annotation>'s first child."""
+    if element.get('kind') == 'atom':
+        return 'atom', element.get('element')
+    kind = element.get('kind')
+    return 'atomSet', element.get('title') or CHEM_KIND_TYPE_FALLBACK.get(kind, kind)
 
-def _copy_passthrough_child(subelement, diagram):
-    copied = copy.deepcopy(subelement)
-    for attr in ID_LIST_ATTRS_BY_TAG.get(copied.tag, ()):
-        if copied.get(attr) is not None:
-            copied.set(attr, _reprefix_id_list(diagram, copied.get(attr)))
-    for child in copied:
-        for attr in ID_ATTRS_BY_CHILD_TAG.get(child.tag, ()):
-            if child.get(attr) is not None:
-                child.set(attr, diagram.prepend_id_prefix(child.get(attr)))
-    return copied
+def _build_chem_index(element, index):
+    """Depth-first walk of the pristine AUTHORED tree, before annotate()
+    mutates anything, collecting every kind=-bearing node's own
+    (unprefixed) ref= -> its native (tag, type). A <neighbour ref=>/<via>
+    processed independently, elsewhere in the tree, looks its target up
+    here instead of guessing it."""
+    if element.tag is ET.Comment:
+        return
+    if element.get('kind') is not None and element.get('ref') is not None:
+        index[element.get('ref')] = _chem_wrapper_tag_type(element)
+    for child in element:
+        if child.tag == 'annotation':
+            _build_chem_index(child, index)
+
+def _chem_target_wrapper(chem_index, target_id, text, default_tag):
+    tag, type_ = chem_index.get(target_id, (default_tag, None))
+    wrapper = ET.Element(tag)
+    if type_:
+        wrapper.set('type', type_)
+    wrapper.text = text
+    return wrapper
+
+def _chem_via(chem_index, via_id, relation, order):
+    # An atom-level neighbour (no relation=, only location=) always
+    # connects via a bond, the same as an atomset-level relation="bond"
+    # one -- only an atomset-level relation="shared-atom" connects via an
+    # atom instead.
+    if relation != 'shared-atom':
+        via_type, child_tag, child_type = 'Connecting bond', 'bond', order
+    else:
+        # relation == 'shared-atom': the authored schema keeps only the
+        # first bridging/spiro atom and drops whether the real fusion
+        # shares a single atom (spiro) or an edge (bridge) -- Gap 5 of
+        # DIAGCESS_TRANSLATION.md. "Bridge atom" is the safe, generic
+        # choice here; recovering "Spiro atom" needs that dropped
+        # information back.
+        _, element_type = chem_index.get(via_id, (None, None))
+        via_type, child_tag, child_type = 'Bridge atom', 'atom', element_type
+    via = ET.Element('via')
+    via.set('type', via_type)
+    child = ET.Element(child_tag)
+    if child_type:
+        child.set('type', child_type)
+    child.text = via_id
+    via.append(child)
+    # diagcess.js's Via reads a second child as an integer position, used
+    # only for sequential chain-direction sensing -- the authored schema
+    # doesn't carry it (Gap 5 again), so 0 is a safe placeholder.
+    position = ET.Element('position')
+    position.text = '0'
+    via.append(position)
+    return via
+
+def _expand_neighbour(authored, chem_index, diagram):
+    location = authored.get('location')
+    relation = authored.get('relation')
+    target_id = authored.get('ref')
+    # An atom-level neighbour's ref= targets another bare atom (never
+    # prefixed); an atomset-level one's targets an atomSet, prefixed the
+    # same way a top-level ref= already is.
+    target_text = target_id if location is not None else diagram.prepend_id_prefix(target_id)
+    neighbour = ET.Element('neighbour')
+    if location is not None:
+        neighbour.set('location', location)
+    text = authored.get('text')
+    if text is not None:
+        # Mirrors a lone top-level text= (no text2=) mapping to speech2
+        # elsewhere in this file: diagcess.js's Neighbour.getMessage()
+        # falls back to whichever of speech/speech2 is set when the other
+        # is absent, so either channel alone reaches both modes -- speech2
+        # is used here only for that same consistency.
+        neighbour.set('speech2', text)
+    # An atom-level neighbour's target is always another atom; an
+    # atomset-level one's is always an atomSet -- used only if the index
+    # lookup itself misses (e.g. this via's target id was never actually
+    # defined, so there's nothing truthful to fall back to anyway).
+    default_tag = 'atom' if location is not None else 'atomSet'
+    neighbour.append(_chem_target_wrapper(chem_index, target_id, target_text, default_tag))
+    neighbour.append(_chem_via(chem_index, authored.get('via'), relation, authored.get('order')))
+    return neighbour
+
+def _expand_neighbours(authored_neighbours, chem_index, diagram):
+    neighbours = ET.Element('neighbours')
+    for child in authored_neighbours:
+        if child.tag == 'neighbour':
+            neighbours.append(_expand_neighbour(child, chem_index, diagram))
+    return neighbours
+
+def _expand_components(authored_components):
+    component = ET.Element('component')
+    for id_ in (authored_components.get('active') or '').split(','):
+        if id_:
+            atom = ET.Element('atom')
+            atom.text = id_
+            component.append(atom)
+    for id_ in (authored_components.get('passive') or '').split(','):
+        if id_:
+            bond = ET.Element('bond')
+            bond.text = id_
+            component.append(bond)
+    return component
 
 def annotations(element, diagram, parent, outline_group):
     # tactile diagrams have no annotations
@@ -61,14 +181,21 @@ def annotations(element, diagram, parent, outline_group):
 
     default_annotations = diagram.get_default_annotations()
     default_annotations_added = False
+    # Built once, from the pristine authored tree, before any subelement
+    # is mutated below -- see _build_chem_index's own docstring.
+    chem_index = {}
+    for subelement in element:
+        _build_chem_index(subelement, chem_index)
     for subelement in element:
         if not default_annotations_added:
             for index, annotation in enumerate(default_annotations):
                 subelement.insert(index, annotation)
             default_annotations_added = True
-        annotate(subelement, diagram)
+        annotate(subelement, diagram, chem_index=chem_index)
 
-def annotate(element, diagram, parent = None):
+def annotate(element, diagram, parent = None, chem_index = None):
+    if chem_index is None:
+        chem_index = {}
     if log.getEffectiveLevel() == logging.DEBUG:
         tag = element.tag
         log.debug(f"Processing annotation with ref={element.get('ref')}")
@@ -78,9 +205,9 @@ def annotate(element, diagram, parent = None):
     if parent is None:
         parent = diagram.get_annotations_root()
 
-    if element.get('ref', None) is not None:
-        ref = element.get('ref')
-        ref = diagram.prepend_id_prefix(ref)
+    bare_ref = element.get('ref', None)
+    if bare_ref is not None:
+        ref = diagram.prepend_id_prefix(bare_ref)
         element.set('id', ref)
         element.attrib.pop('ref')
     else:
@@ -99,7 +226,7 @@ def annotate(element, diagram, parent = None):
         id = diagram.prepend_id_prefix(id)
         annotation = diagram.get_annotation_branch(id)
         if annotation is not None:
-            annotate(annotation, diagram, parent)
+            annotate(annotation, diagram, parent, chem_index)
             return
 
     # initialize this annotation
@@ -108,6 +235,7 @@ def annotate(element, diagram, parent = None):
     annotation.set('id', element.get('id', 'none'))
     
     active = False
+    is_chemistry = element.get('kind') is not None
 
     for key, value in element.attrib.items():
         if (key == 'text'):
@@ -121,22 +249,48 @@ def annotate(element, diagram, parent = None):
             # Gap 10.
             active = True
             annotation.set('speech', value)
+        elif key in ('kind', 'title', 'subject', 'element'):
+            # Consumed directly into the chemistry subject wrapper below
+            # (its tag, its type=, its text), not copied through as a
+            # loose, diagcess.js-unread attribute.
+            pass
         else:
             annotation.set(key, value)
-        
+
     # Only a nested <annotation> child makes this node "grouped" -- a
     # passthrough child like <components>/<neighbours> doesn't add a real
     # sub-annotation, so a leaf atom carrying one must still come out
     # "active"/"passive" by its own text=, not "grouped".
     nested_annotations = [child for child in element if child.tag == 'annotation']
-    if len(nested_annotations) > 0:
+    if is_chemistry:
+        tag, type_ = _chem_wrapper_tag_type(element)
+        el = ET.Element(tag)
+        if type_:
+            el.set('type', type_)
+        if tag == 'atom':
+            # Always bare: must match the real, unprefixed CML/SVG atom
+            # id (molecule.py's own convention, confirmed via its
+            # diagram.add_id(label_el, atom['id'])), never diagram.
+            # prepend_id_prefix's page-level scoping -- unlike an atomSet,
+            # whose own id (and every reference to it) IS scoped that way.
+            # subject= overrides which bare id this wrapper carries: a
+            # shared atom duplicated across atomSets keeps one real atom
+            # id throughout chemSpeech's own native output, never the
+            # ref= this duplicate <annotation> needed only to stay unique
+            # in the authored XML tree (DIAGCESS_TRANSLATION.md's
+            # subject= design).
+            el.text = element.get('subject', bare_ref)
+        else:
+            el.text = element.get('id')
+    elif len(nested_annotations) > 0:
         el = ET.Element('grouped')
+        el.text = element.get('id')
     else:
         if active:
             el = ET.Element('active')
         else:
             el = ET.Element('passive')
-    el.text = element.get('id')
+        el.text = element.get('id')
     annotation.append(el)
 
     # determine annotation's position -- an authored position= attribute
@@ -164,8 +318,14 @@ def annotate(element, diagram, parent = None):
     pos.text = authored_position if authored_position is not None else str(position)
     annotation.append(pos)
 
-    # if annotation has a parent, register it with parent
-    if not toplevel:
+    # if annotation has a parent, register it with parent -- except for
+    # chemistry, where the parent's own authored <components active=
+    # passive=> (expanded into its own <component> below, when it is
+    # itself compiled) already carries its complete, real atom/bond
+    # membership; aggregating children into it here as well would just
+    # duplicate that with a second, plural <components> diagcess.js never
+    # reads (see the <component> vs <components> note above annotate()).
+    if not toplevel and not is_chemistry:
         components = parent.find('components')
         if components is None:
             components = ET.Element('components')
@@ -178,16 +338,21 @@ def annotate(element, diagram, parent = None):
         components.append(component)
 
     # descend the tree: recurse into nested <annotation> children as
-    # before; any other child (e.g. chemistry's <components>/<neighbours>)
-    # is copied onto the compiled element unchanged instead, since it
-    # isn't itself an annotation to compile.
+    # before; chemistry's <components>/<neighbours> are expanded into
+    # diagcess.js's own native shape instead of being copied through
+    # as-authored (see the note above annotate()); anything else
+    # non-annotation is copied onto the compiled element unchanged.
     for subelement in element:
         if subelement.tag is ET.Comment:
             continue
         if subelement.tag == 'annotation':
-            annotate(subelement, diagram, parent=annotation)
+            annotate(subelement, diagram, parent=annotation, chem_index=chem_index)
+        elif subelement.tag == 'components':
+            annotation.append(_expand_components(subelement))
+        elif subelement.tag == 'neighbours':
+            annotation.append(_expand_neighbours(subelement, chem_index, diagram))
         else:
-            annotation.append(_copy_passthrough_child(subelement, diagram))
+            annotation.append(copy.deepcopy(subelement))
 
     # add parent element to this annotation
     if not toplevel:
