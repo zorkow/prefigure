@@ -72,6 +72,18 @@
   By default, every bond (aromatic or not) is narrated by its real CDK
   order alone, which is what this file (generated without -ar) shows.
   Pass -ar to chemapp to restore aromaticity-aware wording instead.
+
+  Checked, not regenerated, 2026-12-22 against a separate same-day fix to
+  PreFigure's own compiler (annotate()'s <children> builder, which used
+  to leak a shared atom's duplicate-ref id in place of its real subject=
+  id for every one of this molecule's many spiro/fused-ring shared atoms,
+  e.g. a11-as7 instead of a11; see the aspirin example's header and
+  packages/prefig/core/annotations.py's commit message for the full
+  explanation). That bug lived entirely in <children>, which this
+  authored file never contains—<children> is only ever synthesized by
+  annotate() when it compiles a file like this one, never written here—
+  so nothing below changes; confirmed byte-identical to chemSpeech's
+  unchanged writer output.
 -->
 <annotations>
     <annotation ref="mol" kind="molecule" position="0" text="Molecule consisting of fused ring system with 2 subrings, ring with 6 elements, aliphatic chain of length 4, fused ring system with 2 subrings, ring with 6 elements and functional group C F.">

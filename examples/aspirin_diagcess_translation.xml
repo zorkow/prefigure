@@ -43,6 +43,17 @@
   b3/b4/b9 say "single bonded"/"single bond" below, not "aromatic". Pass
   -ar to chemapp to restore the aromaticity-aware wording this file
   carried immediately after the first fix.
+
+  Checked, not regenerated, 2026-12-22 against a separate same-day fix to
+  PreFigure's own compiler (annotate()'s <children> builder, which used
+  to leak a shared atom's duplicate-ref id, e.g. a8-as3, in place of its
+  real subject= id, e.g. a8—found by diffing chemSpeech's native
+  aspirin_synthesis.xml against this file's compiled result; see
+  packages/prefig/core/annotations.py's commit message). That bug lived
+  entirely in <children>, which this authored file never contains—
+  <children> is only ever synthesized by annotate() when it compiles a
+  file like this one, never written here—so nothing below changes;
+  confirmed byte-identical to chemSpeech's unchanged writer output.
 -->
 <annotations>
     <annotation ref="mol" kind="molecule" position="0" text="Molecule consisting of ring with 6 elements, functional group C O H O and functional group C O C O C H3.">

@@ -59,6 +59,19 @@
   every bond (aromatic or not) is narrated by its real CDK order alone,
   which is what this file (generated without -ar) shows. Pass -ar to
   chemapp to restore aromaticity-aware wording instead.
+
+  Checked, not regenerated, 2026-12-22 against a separate same-day fix to
+  PreFigure's own compiler (annotate()'s <children> builder, which used
+  to leak a shared atom's duplicate-ref id in place of its real subject=
+  id—found right here, by diffing chemSpeech's real native
+  aspirin_synthesis.xml against this file's compiled result node by node:
+  rxn-r2-as8's and rxn-p1-as9's <children> wrongly listed a15-as8/a22-as9
+  instead of the real a15/a22; see packages/prefig/core/annotations.py's
+  commit message for the full explanation). That bug lived entirely in
+  <children>, which this authored file never contains—<children> is
+  only ever synthesized by annotate() when it compiles a file like this
+  one, never written here—so nothing below changes; confirmed
+  byte-identical to chemSpeech's unchanged writer output.
 -->
 <annotations>
     <annotation ref="rxn" kind="reaction" position="0" text="Reaction of 2 reactant molecules giving 2 product molecules.">
