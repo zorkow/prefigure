@@ -310,7 +310,13 @@ def annotate(element, diagram, parent = None, chem_index = None):
                 children = ET.Element('children')
                 parent.append(children)
             position = len(children) + 1
-            child = ET.Element('active')
+            # Reuse this annotation's own subject wrapper tag (atom/bond/
+            # atomSet for chemistry, active/passive/grouped generically --
+            # the two are the equivalent tag sets diagcess.js's CML.
+            # initMap_ accepts interchangeably) instead of hardcoding
+            # 'active', so an atomSet child is listed as grouped/atomSet,
+            # not misreported as active/atom.
+            child = ET.Element(annotation[0].tag)
             child.text = annotation.get('id')
             children.append(child)
     else:
@@ -357,10 +363,12 @@ def annotate(element, diagram, parent = None, chem_index = None):
     # add parent element to this annotation
     if not toplevel:
         parents = ET.Element('parents')
-        if (parent.find('grouped') is not None):
-            comp = ET.Element('grouped')
-        else:
-            comp = ET.Element('active')
+        # Reuse the parent's own subject wrapper tag, the same way
+        # <children> above does -- an atomSet (or the overall molecule)
+        # parent must be referenced as grouped/atomSet, never active/atom,
+        # and a plain active/grouped check here can't tell an atom-tagged
+        # or bond-tagged chemistry parent apart at all.
+        comp = ET.Element(parent[0].tag)
         comp.text = parent.get('id')
         parents.append(comp)
         annotation.append(parents)
